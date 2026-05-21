@@ -1,0 +1,106 @@
+# ML Service Project
+
+Полное описание сервиса, стека, запуска и API.
+
+---
+
+## 1. Назначение
+
+Веб-сервис принимает prompt, ставит задачу в Celery, выполняет ML-инференс (демо-модель `toy-generator-v1`), сохраняет результат в PostgreSQL и отдаёт его через REST/WebSocket и Streamlit UI.
+
+---
+
+## 2. Стек
+
+- **Backend:** FastAPI, Pydantic, SQLAlchemy, Alembic, Celery, Redis
+- **Frontend:** Streamlit, requests, websocket-client
+- **Infra:** Docker Compose, Nginx, Prometheus, Grafana, uv
+
+---
+
+## 3. Архитектура
+
+```text
+User → Nginx (:80)
+         ├─ /api/*  → FastAPI (1..N реплик)
+         └─ /*      → Streamlit
+
+FastAPI → Postgres, Redis (Celery)
+Worker  → MLService.generate() → Postgres
+Prometheus → backend:8000 (DNS SD)
+```
+
+Сети: `frontend_net` (proxy, UI, API), `backend_net` (API, worker, DB, Redis, monitoring).
+
+---
+
+## 4. Запуск
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+```
+
+Масштабирование:
+
+```bash
+docker compose up --build -d --scale backend=2 --scale worker=2
+```
+
+URL:
+
+| Сервис | URL |
+|--------|-----|
+| UI | http://localhost/ |
+| Swagger | http://localhost/api/docs |
+| Grafana | http://localhost:3000 |
+| Prometheus | http://localhost:9090 |
+
+---
+
+## 5. API (cURL)
+
+Health:
+
+```bash
+curl http://localhost/api/v1/health
+```
+
+Создать задачу:
+
+```bash
+curl -X POST http://localhost/api/v1/tasks/generate \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"docker compose scaling","creativity":0.5,"max_new_tokens":128}'
+```
+
+Список задач:
+
+```bash
+curl "http://localhost/api/v1/tasks?limit=10"
+```
+
+Статус / результат:
+
+```bash
+curl http://localhost/api/v1/tasks/<ID>/status
+curl http://localhost/api/v1/tasks/<ID>/result
+```
+
+WebSocket:
+
+```bash
+wscat -c ws://localhost/api/v1/tasks/<ID>/ws
+```
+
+---
+
+## 6. ML-модуль
+
+Демо-генератор `toy-generator-v1` в `backend/app/services/ml_service.py` (изоляция ML-логики, лимиты токенов).
+
+---
+
+## 7. Критерии (комментарии в коде)
+
+В репозитории отмечены блоки: lifespan, ORM, Celery, WebSocket, логирование, health checks, graceful shutdown, rate limit, и др.
