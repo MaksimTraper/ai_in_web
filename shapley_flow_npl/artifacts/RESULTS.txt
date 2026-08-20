@@ -1,33 +1,24 @@
-NPL 5+ full-graph Shapley Flow (re-run)
-=======================================
-N=3000  seed=7  nruns=8  n_fg=8  nodes=530  edges=953
-event rate=0.209  stacking AUC=0.897  SF wall time=41.3s
+NPL 5+ baselines: SF vs ASV vs KernelSHAP
+=========================================
+N=3000 seed=7 nruns=8 n_fg=8 kernel_nsamples=2048
+stacking AUC=0.897  SF=42s  KernelSHAP=4.5s (independent, raw features → P(NPL))
 
-Domain OOF AUC
-  credit_history      0.881
-  claims              0.776
-  transactions        0.773
-  finance             0.735
-  client_environment  0.734
-  project_rp          0.555
-  meta                0.897
+Mean recovery@15 over 8 clients
+  method       recall  source_recall  sink_recall
+  SF           0.383   0.350          0.375
+  KernelSHAP   0.342   0.325          0.562
+  ASV          0.167   0.475          0.000
 
-Conservation (client 0): |gap| ~ 2.5e-7
-  Σ credit(score → meta) == credit(meta → NPL) == pred_fg − pred_bg
+Client 0 (id=2828, y=1, pred=0.867)
+  SF           R@15=0.47  top: is_fzn_risk_segm, days_of_delay_sum_sum_6, cnt_fact_oper
+  TreeSHAP×meta R@15=0.47  same core, extra restr_max_sum_6
+  KernelSHAP   R@15=0.33  same core + paidmoney_rel_ssud_zad_rub
+  ASV          R@15=0.13  only sources: is_fzn_risk_segm, cnt_fact_oper (sinks ASV=0)
 
-Recovery@15 vs 15 synthetic drivers (unique features, 8 clients)
-  mean precision=0.408  mean recall=0.408
-  top-1 domain: credit_history 7/8, transactions 1/8
+Overlaps client 0
+  SF ∩ KernelSHAP 6/15  Spearman 0.17
+  SF ∩ ASV        3/15  Spearman 0.26
+  SF ∩ TreeSHAP   7/15  Spearman 0.27
 
-Client 0 (id=2828, y=1, pred=0.867): ΔP ≈ +0.80
-  credit_history  +0.73
-  finance         +0.05
-  transactions    +0.04
-  claims          +0.03
-  client_environment −0.05
-  top: is_fzn_risk_segm → score_credit_history (+0.43, source, ASV≠0)
-       days_of_delay_sum_sum_6 (+0.14, sink, ASV=0)
-       restr_max_3, cnt_fact_oper, overdue_amt_sum_6
-
-SF vs TreeSHAP×meta (client 0): Spearman ≈ 0.26, top-15 overlap=8
-KernelSHAP skipped on 500+ columns.
+ASV never recovers sink drivers (paidmoney_rel_ssud_zad_rub, escrow_fact_dev_plan).
+KernelSHAP recovers sinks without a graph, but spreads credit across correlated windows.
