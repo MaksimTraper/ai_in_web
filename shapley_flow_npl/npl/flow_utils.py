@@ -213,6 +213,78 @@ def asv_ranking_table(cf, idx: int = 0) -> pd.DataFrame:
     return table.sort_values("abs_credit", ascending=False).reset_index(drop=True)
 
 
+def sf_credit_matrix(cf, stacking: StackingResult, n_fg: int) -> tuple[list[str], np.ndarray]:
+    """Unique-feature SF credits (n_clients, n_features). Shared columns keep max |credit|."""
+    name2node = {n.name: n for n in cf.graph.nodes}
+    acc: dict[str, np.ndarray] = {}
+    for spec in stacking.specs:
+        score_node = name2node[score_name(spec.domain)]
+        for feat in spec.features:
+            src = name2node.get(feat)
+            if src is None:
+                continue
+            raw = cf.edge_credit.get(src, {}).get(score_node, 0)
+            vec = np.asarray(raw, dtype=float).reshape(-1)
+            if vec.size == 1:
+                vec = np.repeat(vec, n_fg)
+            elif vec.size != n_fg:
+                vec = np.resize(vec, n_fg)
+            if feat not in acc:
+                acc[feat] = vec
+            else:
+                acc[feat] = np.where(np.abs(vec) >= np.abs(acc[feat]), vec, acc[feat])
+    features = list(acc)
+    mat = np.stack([acc[f] for f in features], axis=1)
+    return features, mat
+
+
+def asv_credit_matrix(cf, n_fg: int) -> tuple[list[str], np.ndarray]:
+    """ASV credits for source nodes, shape (n_clients, n_features). Non-sources are 0."""
+    raw = cf.get_asv_edge_credit(idx=-1, aggregate=False)
+    acc: dict[str, np.ndarray] = {}
+    zeros = np.zeros(n_fg)
+    for src, dests in raw.items():
+        name = src.name if hasattr(src, "name") else str(src)
+        if getattr(src, "is_noise_node", False) or name.endswith(" noise"):
+            continue
+        if name.startswith("score_") or getattr(src, "is_target_node", False):
+            continue
+        credit = zeros.copy()
+        for val in dests.values():
+            vec = np.asarray(val, dtype=float).reshape(-1)
+            if vec.size == 1:
+                vec = np.repeat(vec, n_fg)
+            elif vec.size != n_fg:
+                vec = np.resize(vec, n_fg)
+            credit = credit + vec
+        acc[name] = credit
+    for node in cf.graph.nodes:
+        if node.is_noise_node or node.is_target_node or node.name.startswith("score_"):
+            continue
+        acc.setdefault(node.name, zeros.copy())
+    features = list(acc)
+    mat = np.stack([acc[f] for f in features], axis=1)
+    return features, mat
+
+
+def domain_credit_matrix(cf, stacking: StackingResult, n_fg: int) -> tuple[list[str], np.ndarray]:
+    """credit(score_d → score_meta), shape (n_clients, n_domains)."""
+    name2node = {n.name: n for n in cf.graph.nodes}
+    meta = name2node["score_meta"]
+    domains, cols = [], []
+    for spec in stacking.specs:
+        score = name2node[score_name(spec.domain)]
+        raw = cf.edge_credit.get(score, {}).get(meta, 0)
+        vec = np.asarray(raw, dtype=float).reshape(-1)
+        if vec.size == 1:
+            vec = np.repeat(vec, n_fg)
+        elif vec.size != n_fg:
+            vec = np.resize(vec, n_fg)
+        domains.append(spec.domain)
+        cols.append(vec)
+    return domains, np.stack(cols, axis=1)
+
+
 def path_edges_table(cf, idx: int = 0, min_abs: float = 1e-8) -> pd.DataFrame:
     tbl = edge_credit_table(cf, idx=idx)
     scores = {score_name(d) for d in DOMAIN_ORDER}

@@ -50,6 +50,151 @@ def stability_leaders(rankings: list[pd.DataFrame], domain_tables: list[pd.DataF
     return {"feature_top1": feat_counts, "domain_top1": domain_counts}
 
 
+def recovery_from_matrix(features, values, k: int = 15) -> pd.DataFrame:
+    """values: (n_clients, n_features) signed credits. Rank by |credit|, unique names."""
+    feat = np.asarray(features)
+    absv = np.abs(np.asarray(values, dtype=float))
+    order = np.argsort(-absv, axis=1)
+    driver_list = list(DRIVERS)
+    driver_set = set(driver_list)
+    src_set, sink_set = set(SOURCE_DRIVERS), set(SINK_DRIVERS)
+    rows = []
+    for i in range(absv.shape[0]):
+        ranked = feat[order[i]]
+        top = ranked[:k]
+        hit = [f for f in top if f in driver_set]
+        pos = {f: j + 1 for j, f in enumerate(ranked)}
+        ranks = [pos.get(d, 10_000) for d in driver_list]
+        rows.append({
+            "precision": len(hit) / k,
+            "recall": len(hit) / len(driver_list),
+            "median_rank": float(np.median(ranks)),
+            "source_recall": sum(f in src_set for f in top) / max(len(src_set), 1),
+            "sink_recall": sum(f in sink_set for f in top) / max(len(sink_set), 1),
+            "top1": str(ranked[0]),
+            "hits": ",".join(hit),
+        })
+    return pd.DataFrame(rows)
+
+
+def ranking_from_row(features, values_row) -> pd.DataFrame:
+    return pd.DataFrame({
+        "feature": np.asarray(features),
+        "credit": np.asarray(values_row, dtype=float),
+        "abs_credit": np.abs(np.asarray(values_row, dtype=float)),
+    }).sort_values("abs_credit", ascending=False).reset_index(drop=True)
+
+
+def summarize_recovery(df: pd.DataFrame) -> pd.DataFrame:
+    metrics = ["precision", "recall", "median_rank", "source_recall", "sink_recall"]
+    g = df.groupby("method")[metrics].agg(["mean", "std", "median"])
+    g.columns = [f"{a}_{b}" for a, b in g.columns]
+    return g.reset_index()
+
+
+def driver_rank_stats(features, values, k: int = 15, drivers=None) -> pd.DataFrame:
+    """Mean/median rank and hit@k of each synthetic driver across clients."""
+    feat = np.asarray(features)
+    pos = {f: j for j, f in enumerate(feat)}
+    absv = np.abs(np.asarray(values, dtype=float))
+    order = np.argsort(-absv, axis=1)
+    ranks = np.empty_like(order)
+    n_clients, n_feat = order.shape
+    ranks[np.arange(n_clients)[:, None], order] = np.arange(n_feat)[None, :] + 1
+    rows = []
+    for d in list(drivers or DRIVERS):
+        if d not in pos:
+            rows.append({
+                "feature": d, "mean_rank": 10_000.0, "median_rank": 10_000.0,
+                "hit_at_k": 0.0, "k": k,
+            })
+            continue
+        r = ranks[:, pos[d]]
+        rows.append({
+            "feature": d,
+            "mean_rank": float(r.mean()),
+            "median_rank": float(np.median(r)),
+            "hit_at_k": float((r <= k).mean()),
+            "k": k,
+        })
+    return pd.DataFrame(rows).sort_values("mean_rank").reset_index(drop=True)
+
+
+def topk_share(features, values, k: int = 15) -> pd.DataFrame:
+    """Share of clients where each feature appears in top-k by |credit|."""
+    feat = np.asarray(features)
+    absv = np.abs(np.asarray(values, dtype=float))
+    top = feat[np.argsort(-absv, axis=1)[:, :k]]
+    n = top.shape[0]
+    uniq, counts = np.unique(top.ravel(), return_counts=True)
+    return pd.DataFrame({
+        "feature": uniq,
+        "n_clients": counts,
+        "share": counts / n,
+    }).sort_values(["share", "feature"], ascending=[False, True]).reset_index(drop=True)
+
+
+def overlap_from_matrices(feat_a, val_a, feat_b, val_b, k: int = 15) -> dict:
+    ia = {f: j for j, f in enumerate(feat_a)}
+    ib = {f: j for j, f in enumerate(feat_b)}
+    common = [f for f in feat_a if f in ib]
+    if len(common) < 5:
+        return {"mean_overlap": 0.0, "mean_spearman": None, "n": 0}
+    aa = np.abs(val_a)
+    bb = np.abs(val_b)
+    overlaps = []
+    spears = []
+    signed_a = np.asarray(val_a, dtype=float)
+    signed_b = np.asarray(val_b, dtype=float)
+    idx_a = [ia[f] for f in common]
+    idx_b = [ib[f] for f in common]
+    for i in range(aa.shape[0]):
+        top_a = set(np.asarray(feat_a)[np.argsort(-aa[i])[:k]])
+        top_b = set(np.asarray(feat_b)[np.argsort(-bb[i])[:k]])
+        overlaps.append(len(top_a & top_b))
+        xa, xb = signed_a[i, idx_a], signed_b[i, idx_b]
+        if np.std(xa) > 0 and np.std(xb) > 0:
+            spears.append(pd.Series(xa).corr(pd.Series(xb), method="spearman"))
+    spears = [s for s in spears if pd.notna(s)]
+    return {
+        "mean_overlap": float(np.mean(overlaps)),
+        "std_overlap": float(np.std(overlaps)),
+        "mean_spearman": float(np.mean(spears)) if spears else None,
+        "n": int(aa.shape[0]),
+    }
+
+
+def treeshap_matrix(stacking: StackingResult, X: pd.DataFrame, indices) -> tuple[list[str], np.ndarray]:
+    """Batched TreeSHAP×meta. Returns unique features and (n_clients, n_features) signed credits.
+
+    Shared columns keep the domain copy with larger |credit|.
+    """
+    idx = np.asarray(indices)
+    meta_c = stacking.meta_booster.predict(
+        xgb.DMatrix(X.iloc[idx][stacking.meta_features]), pred_contribs=True,
+    )
+    acc: dict[str, np.ndarray] = {}
+    for spec in stacking.specs:
+        col = score_name(spec.domain)
+        w_idx = stacking.meta_features.index(col)
+        w = meta_c[:, w_idx]
+        dcontrib = spec.booster.predict(
+            xgb.DMatrix(X.iloc[idx][spec.features]), pred_contribs=True,
+        )
+        denom = dcontrib[:, :-1].sum(axis=1)
+        denom = np.where(np.abs(denom) > 1e-12, denom, 1.0)
+        scaled = dcontrib[:, :-1] * (w / denom)[:, None]
+        for j, feat in enumerate(spec.features):
+            vec = scaled[:, j]
+            if feat not in acc:
+                acc[feat] = vec
+            else:
+                acc[feat] = np.where(np.abs(vec) >= np.abs(acc[feat]), vec, acc[feat])
+    features = list(acc)
+    mat = np.stack([acc[f] for f in features], axis=1)
+    return features, mat
+
+
 def treeshap_domain_contribs(stacking: StackingResult, X: pd.DataFrame, idx: int) -> pd.DataFrame:
     """Heuristic TreeSHAP(module) × meta score-to-target weight. Not conservation-safe."""
     rows = []
@@ -139,9 +284,9 @@ def stacking_predict_fn(stacking: StackingResult, feature_names: list[str]):
     return f
 
 
-def kernelshap_rankings(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataFrame,
-                        feature_names: list[str], nsamples: int = 2048) -> tuple[list[pd.DataFrame], dict]:
-    """Independent KernelSHAP of P(NPL) as a function of raw features (not scores)."""
+def kernelshap_matrix(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataFrame,
+                        feature_names: list[str], nsamples: int = 2048, silent: bool = False):
+    """Independent KernelSHAP of P(NPL). Returns features, (n_clients, n_features), meta."""
     import shap
 
     np.random.seed(7)
@@ -153,33 +298,35 @@ def kernelshap_rankings(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataF
         fg_x,
         nsamples=nsamples,
         l1_reg=f"num_features({len(feature_names)})",
-        silent=False,
+        silent=silent,
     )
     if hasattr(sv, "values"):
         sv = sv.values
-    sv = np.asarray(sv)
+    sv = np.asarray(sv, dtype=float)
     if sv.ndim == 3:
         sv = sv[:, :, 0]
     expected = float(np.asarray(explainer.expected_value).reshape(-1)[0])
-    preds = f(fg_x)
-    tables = []
-    gaps = []
-    for i in range(len(fg_x)):
-        credit = sv[i]
-        pred = float(np.asarray(preds).ravel()[i])
-        gaps.append(float(credit.sum() + expected - pred))
-        tbl = pd.DataFrame({
-            "feature": feature_names,
-            "credit": credit,
-            "abs_credit": np.abs(credit),
-        }).sort_values("abs_credit", ascending=False).reset_index(drop=True)
-        tables.append(tbl)
+    preds = np.asarray(f(fg_x)).ravel()
+    gaps = sv.sum(axis=1) + expected - preds
     meta = {
         "expected_value": expected,
         "nsamples": nsamples,
-        "max_conservation_gap": float(np.max(np.abs(gaps))) if gaps else 0.0,
-        "mean_conservation_gap": float(np.mean(np.abs(gaps))) if gaps else 0.0,
+        "max_conservation_gap": float(np.max(np.abs(gaps))),
+        "mean_conservation_gap": float(np.mean(np.abs(gaps))),
     }
+    return feature_names, sv, meta
+
+
+def kernelshap_rankings(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataFrame,
+                        feature_names: list[str], nsamples: int = 2048) -> tuple[list[pd.DataFrame], dict]:
+    names, sv, meta = kernelshap_matrix(stacking, bg, fg, feature_names, nsamples=nsamples)
+    tables = []
+    for i in range(sv.shape[0]):
+        tables.append(pd.DataFrame({
+            "feature": names,
+            "credit": sv[i],
+            "abs_credit": np.abs(sv[i]),
+        }).sort_values("abs_credit", ascending=False).reset_index(drop=True))
     return tables, meta
 
 

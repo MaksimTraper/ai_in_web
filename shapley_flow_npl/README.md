@@ -26,9 +26,12 @@ PYTHONPATH=. python -u scripts/run_full_sf.py
 | `N` | 3000 | размер синтетики |
 | `SEED` | 7 | seed |
 | `NRUNS` | 8 | Monte Carlo timelines Shapley Flow |
-| `N_FG` | 8 | число foreground-клиентов |
+| `N_FG` | 1000 | число foreground-клиентов (сравнение SF / ASV / KernelSHAP / TreeSHAP×meta) |
+| `KERNEL_NSAMPLES` | 2048 | coalitions KernelSHAP |
+| `SAVE_RANKINGS` | 8 | сколько клиентов писать в подробные CSV |
+| `SKIP_KERNEL` | 0 | `1` — не считать KernelSHAP |
 | `SMOKE` | 0 | `1` — короткий прогон (nruns=1, n_fg=2, N=400) |
 
-Ожидаемое время полного прогона: порядка **2–3 часов** на 530 узлах при `NRUNS=8`.
+Ожидаемое время полного прогона: Shapley Flow порядка **1 минуты** на 530 узлах при `NRUNS=8`; KernelSHAP на 1000 клиентах — порядка **10–20 минут**.
 
 Артефакты пишутся в `artifacts/`.
