@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Full-graph NPL stacking + Shapley Flow harness.
 
-530 nodes (522 features + 7 domain scores + NPL_5+), nruns=8, n_fg=8.
-KernelSHAP is intentionally omitted (too slow on 500+ columns).
+530 nodes (522 features + scores + NPL_5+), nruns=8, n_fg=8.
+Also reports ASV (source-only fold of the same SF run) and KernelSHAP
+on raw features → P(NPL).
 """
 from __future__ import annotations
 
@@ -21,14 +22,17 @@ sys.path.insert(0, str(ROOT / "vendor"))
 
 from npl.audit import (  # noqa: E402
     domain_auc_table,
+    kernelshap_rankings,
+    rank_overlap,
     recovery_at_k,
-    recovery_multi,
+    recovery_sources_sinks,
     stability_leaders,
     treeshap_domain_contribs,
 )
-from npl.catalogs import DRIVERS, all_feature_names, module_features, score_names, target_name  # noqa: E402
+from npl.catalogs import DRIVERS, SOURCE_DRIVERS, SINK_DRIVERS, all_feature_names, module_features, score_names, target_name  # noqa: E402
 from npl.causal import causal_edges, is_dag, reverse_time_violations  # noqa: E402
 from npl.flow_utils import (  # noqa: E402
+    asv_ranking_table,
     build_stacking_graph,
     conservation_errors,
     enrich_with_scores,
@@ -51,10 +55,12 @@ def main() -> None:
     seed = int(os.environ.get("SEED", "7"))
     nruns = int(os.environ.get("NRUNS", "1" if smoke else "8"))
     n_fg = int(os.environ.get("N_FG", "2" if smoke else "8"))
+    kernel_ns = int(os.environ.get("KERNEL_NSAMPLES", "256" if smoke else "2048"))
+    skip_kernel = os.environ.get("SKIP_KERNEL", "0") == "1"
     out_dir = ROOT / "artifacts"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    log(f"=== NPL full SF  N={n} seed={seed} nruns={nruns} n_fg={n_fg} smoke={smoke} ===")
+    log(f"=== NPL full SF  N={n} seed={seed} nruns={nruns} n_fg={n_fg} kernel_ns={kernel_ns} smoke={smoke} ===")
 
     feats = module_features()
     cols = all_feature_names()
@@ -147,20 +153,131 @@ def main() -> None:
     paths = path_edges_table(cf, idx=0)
     paths.head(40).to_csv(out_dir / "path_edges_client0.csv", index=False)
 
+    # --- ASV (same SF run, sources only) ---
+    asv_ranks = []
+    asv_rows = []
+    for i in range(len(fg)):
+        asv = asv_ranking_table(cf, idx=i)
+        asv_ranks.append(asv)
+        rec = recovery_at_k(asv, k=15)
+        split = recovery_sources_sinks(asv, k=15)
+        rec["client"] = int(fg_idx[i])
+        rec["method"] = "ASV"
+        rec["source_recall"] = split["source_recall"]
+        rec["sink_recall"] = split["sink_recall"]
+        asv_rows.append(rec)
+        asv.to_csv(out_dir / f"asv_client{i}.csv", index=False)
+        log(f"ASV client {i}: P@15={rec['precision']:.3f} R@15={rec['recall']:.3f} "
+            f"sourceR={split['source_recall']:.3f} sinkR={split['sink_recall']:.3f}")
+        log(asv.head(8)[["feature", "credit", "role"]].to_string(index=False))
+    asv_df = pd.DataFrame(asv_rows)
+
+    # --- KernelSHAP on raw features → P(NPL) ---
+    kernel_sec = None
+    kernel_meta = {}
+    kernel_ranks = []
+    kernel_rows = []
+    if skip_kernel:
+        log("KernelSHAP skipped (SKIP_KERNEL=1)")
+    else:
+        raw_names = all_feature_names()
+        t0 = time.time()
+        log(f"KernelSHAP started nsamples={kernel_ns} d={len(raw_names)}...")
+        kernel_ranks, kernel_meta = kernelshap_rankings(
+            stacking, bg, fg, raw_names, nsamples=kernel_ns,
+        )
+        kernel_sec = time.time() - t0
+        log(f"KernelSHAP done in {kernel_sec:.1f}s  conservation_gap={kernel_meta.get('mean_conservation_gap')}")
+        for i, kr in enumerate(kernel_ranks):
+            rec = recovery_at_k(kr, k=15)
+            split = recovery_sources_sinks(kr, k=15)
+            rec["client"] = int(fg_idx[i])
+            rec["method"] = "KernelSHAP"
+            rec["source_recall"] = split["source_recall"]
+            rec["sink_recall"] = split["sink_recall"]
+            kernel_rows.append(rec)
+            kr.to_csv(out_dir / f"kernelshap_client{i}.csv", index=False)
+            log(f"KernelSHAP client {i}: P@15={rec['precision']:.3f} R@15={rec['recall']:.3f} "
+                f"sourceR={split['source_recall']:.3f} sinkR={split['sink_recall']:.3f}")
+            log(kr.head(8)[["feature", "credit"]].to_string(index=False))
+
     ts = treeshap_domain_contribs(stacking, X, int(fg_idx[0]))
-    ts.head(20).to_csv(out_dir / "treeshap_meta_client0.csv", index=False)
-    sf0 = rankings[0]
-    merged = sf0.merge(ts[["feature", "credit_heuristic"]], on="feature", how="inner")
-    if len(merged) > 5:
-        spear = merged["credit_to_score"].corr(merged["credit_heuristic"], method="spearman")
-        overlap = len(set(sf0.head(15)["feature"]) & set(ts.head(15)["feature"]))
-        log(f"SF vs TreeSHAP×meta Spearman={spear:.3f} top15 overlap={overlap}")
+    ts = ts.rename(columns={"credit_heuristic": "credit"})
+    ts.to_csv(out_dir / "treeshap_meta_client0.csv", index=False)
+
+    def _with_credit(df: pd.DataFrame) -> pd.DataFrame:
+        out = df.copy()
+        if "credit" not in out.columns and "credit_to_score" in out.columns:
+            out["credit"] = out["credit_to_score"]
+        return out
+
+    sf0 = _with_credit(rankings[0])
+    asv0 = asv_ranks[0]
+    cmp_rows = []
+    methods = {"SF": sf0, "ASV": asv0, "TreeSHAP×meta": ts}
+    if kernel_ranks:
+        methods["KernelSHAP"] = kernel_ranks[0]
+    for name, tbl in methods.items():
+        rec = recovery_at_k(tbl, k=15)
+        split = recovery_sources_sinks(tbl, k=15)
+        cmp_rows.append({
+            "method": name,
+            "precision@15": rec["precision"],
+            "recall@15": rec["recall"],
+            "median_rank": rec["median_rank"],
+            "source_recall@15": split["source_recall"],
+            "sink_recall@15": split["sink_recall"],
+            "top5": ", ".join(list(dict.fromkeys(tbl["feature"].tolist()))[:5]),
+        })
+    names = list(methods)
+    overlap_rows = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            ov = rank_overlap(_with_credit(methods[a]), _with_credit(methods[b]), k=15)
+            overlap_rows.append({"a": a, "b": b, **ov})
+            log(f"{a} vs {b}: overlap@15={ov['overlap']} Spearman={ov['spearman']}")
+    cmp_df = pd.DataFrame(cmp_rows)
+    ov_df = pd.DataFrame(overlap_rows)
+    cmp_df.to_csv(out_dir / "method_recovery_client0.csv", index=False)
+    ov_df.to_csv(out_dir / "method_overlap_client0.csv", index=False)
+    log("\nmethod recovery client0:")
+    log(cmp_df.to_string(index=False))
+
+    rec_all_methods = []
+    for i, rank in enumerate(rankings):
+        rec = recovery_at_k(rank, k=15)
+        split = recovery_sources_sinks(rank, k=15)
+        rec_all_methods.append({
+            "method": "SF", "client": int(fg_idx[i]),
+            "precision": rec["precision"], "recall": rec["recall"],
+            "median_rank": rec["median_rank"],
+            "source_recall": split["source_recall"], "sink_recall": split["sink_recall"],
+        })
+    rec_all_methods.extend([
+        {"method": "ASV", "client": r["client"], "precision": r["precision"],
+         "recall": r["recall"], "median_rank": r["median_rank"],
+         "source_recall": r["source_recall"], "sink_recall": r["sink_recall"]}
+        for r in asv_rows
+    ])
+    rec_all_methods.extend([
+        {"method": "KernelSHAP", "client": r["client"], "precision": r["precision"],
+         "recall": r["recall"], "median_rank": r["median_rank"],
+         "source_recall": r["source_recall"], "sink_recall": r["sink_recall"]}
+        for r in kernel_rows
+    ])
+    rec_methods_df = pd.DataFrame(rec_all_methods)
+    rec_methods_df.to_csv(out_dir / "recovery_by_method.csv", index=False)
+    log("\nmean recovery by method:")
+    log(rec_methods_df.groupby("method")[["precision", "recall", "source_recall", "sink_recall"]].mean().to_string())
+
+    mean_by_method = rec_methods_df.groupby("method")[["precision", "recall", "source_recall", "sink_recall"]].mean().to_dict()
 
     summary = {
         "n": n,
         "seed": seed,
         "nruns": nruns,
         "n_fg": n_fg,
+        "kernel_nsamples": kernel_ns,
         "n_nodes": n_nodes,
         "n_graph_edges": n_graph_edges,
         "n_features": len(cols),
@@ -168,16 +285,24 @@ def main() -> None:
         "auc_meta": stacking.auc_meta,
         "auc_domains": auc_tbl.to_dict(orient="records"),
         "sf_seconds": sf_sec,
+        "kernelshap_seconds": kernel_sec,
+        "kernelshap": kernel_meta,
         "conservation_client0": cons,
         "recovery_mean_precision": float(rec_df.precision.mean()),
         "recovery_mean_recall": float(rec_df.recall.mean()),
+        "recovery_by_method": mean_by_method,
+        "method_recovery_client0": cmp_df.to_dict(orient="records"),
+        "method_overlap_client0": ov_df.to_dict(orient="records"),
         "stability": stab,
         "drivers": DRIVERS,
+        "source_drivers": list(SOURCE_DRIVERS),
+        "sink_drivers": list(SINK_DRIVERS),
         "foreground": rec_rows,
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
     log("\nГОТОВО")
     log(json.dumps({k: summary[k] for k in ("n_nodes", "auc_meta", "sf_seconds",
+                                            "kernelshap_seconds",
                                             "recovery_mean_precision", "recovery_mean_recall")}, indent=2))
 
 

@@ -168,6 +168,51 @@ def sf_ranking_table(cf, stacking: StackingResult, idx: int = 0,
     return table.sort_values("abs_credit", ascending=False).reset_index(drop=True)
 
 
+def asv_ranking_table(cf, idx: int = 0) -> pd.DataFrame:
+    """ASV view of the same Shapley Flow run: credit only on source nodes.
+
+    Intermediate/sink features get 0 by construction. Rank by |ASV| toward the target.
+    """
+    raw = cf.get_asv_edge_credit(idx=idx, aggregate=False)
+    name2node = {n.name: n for n in cf.graph.nodes}
+    rows = []
+    for src, dests in raw.items():
+        name = src.name if hasattr(src, "name") else str(src)
+        if getattr(src, "is_noise_node", False) or name.endswith(" noise"):
+            continue
+        if name.startswith("score_"):
+            continue
+        credit = 0.0
+        for val in dests.values():
+            arr = np.asarray(val)
+            credit += float(arr.mean()) if arr.ndim else float(arr)
+        node = name2node.get(name)
+        n_args = len(node.args) if node is not None else 0
+        rows.append({
+            "feature": name,
+            "credit": credit,
+            "abs_credit": abs(credit),
+            "role": "source" if n_args == 0 else "non_source",
+        })
+    # sources with no flow still belong in the ranking as 0
+    present = {r["feature"] for r in rows}
+    for node in cf.graph.nodes:
+        if node.is_noise_node or node.is_target_node or node.name.startswith("score_"):
+            continue
+        if node.name in present:
+            continue
+        rows.append({
+            "feature": node.name,
+            "credit": 0.0,
+            "abs_credit": 0.0,
+            "role": "source" if len(node.args) == 0 else "intermediate",
+        })
+    table = pd.DataFrame(rows)
+    if table.empty:
+        return table
+    return table.sort_values("abs_credit", ascending=False).reset_index(drop=True)
+
+
 def path_edges_table(cf, idx: int = 0, min_abs: float = 1e-8) -> pd.DataFrame:
     tbl = edge_credit_table(cf, idx=idx)
     scores = {score_name(d) for d in DOMAIN_ORDER}
