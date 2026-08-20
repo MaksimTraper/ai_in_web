@@ -127,7 +127,7 @@ def main() -> None:
         rec["y"] = int(y[fg_idx[i]])
         rec["pred"] = float(stacking.oof_meta[fg_idx[i]])
         rec_rows.append(rec)
-        rank.head(30).to_csv(out_dir / f"ranking_client{i}.csv", index=False)
+        rank.to_csv(out_dir / f"ranking_client{i}.csv", index=False)
         log(f"\n--- client {i} id={fg_idx[i]} y={y[fg_idx[i]]} pred={stacking.oof_meta[fg_idx[i]]:.3f} ---")
         log(f"recovery@15 precision={rec['precision']:.3f} recall={rec['recall']:.3f} median_rank={rec['median_rank']:.1f}")
         log(rank.head(12)[["feature", "domain", "credit_to_score", "role", "asv"]].to_string(index=False))

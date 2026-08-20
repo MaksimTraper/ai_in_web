@@ -14,18 +14,20 @@ from npl.stacking import StackingResult
 
 def recovery_at_k(ranking: pd.DataFrame, k: int = 15, drivers=None) -> dict:
     drivers = set(drivers or DRIVERS)
-    top = ranking.head(k)
+    # one row per feature: shared columns (is_fzn_risk_segm) must not inflate recall
+    uniq = ranking.drop_duplicates(subset=["feature"], keep="first")
+    top = uniq.head(k)
     hit = [f for f in top["feature"] if f in drivers]
+    ranks = []
+    feat_pos = {f: i + 1 for i, f in enumerate(uniq["feature"].tolist())}
+    for d in drivers:
+        ranks.append(feat_pos.get(d, 10_000))
     return {
         "k": k,
         "precision": len(hit) / k,
         "recall": len(hit) / len(drivers),
         "hits": hit,
-        "median_rank": float(np.median([
-            int(ranking.index[ranking["feature"] == d][0]) + 1
-            if d in set(ranking["feature"]) else 10_000
-            for d in drivers
-        ])),
+        "median_rank": float(np.median(ranks)),
     }
 
 
