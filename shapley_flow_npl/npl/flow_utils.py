@@ -1,0 +1,237 @@
+"""Build the stacking causal graph and rank features by credit(f → score)."""
+
+from __future__ import annotations
+
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+VENDOR = ROOT / "vendor"
+if str(VENDOR) not in sys.path:
+    sys.path.insert(0, str(VENDOR))
+
+from flow import (  # noqa: E402
+    CausalLinks,
+    Graph,
+    GraphExplainer,
+    Node,
+)
+
+from npl.catalogs import DOMAIN_ORDER, all_feature_names, score_name, target_name
+from npl.causal import causal_edges
+from npl.stacking import StackingResult, create_booster_f
+
+
+def enrich_with_scores(X: pd.DataFrame, stacking: StackingResult) -> pd.DataFrame:
+    out = X.copy()
+    for spec in stacking.specs:
+        col = score_name(spec.domain)
+        if col not in out.columns:
+            out[col] = spec.predict(out)
+    return out
+
+
+def build_stacking_graph(X: pd.DataFrame, stacking: StackingResult) -> Graph:
+    """feature → score_d → NPL. Structural links from the domain DAG."""
+    feature_names = all_feature_names()
+    nodes = [Node(name) for name in feature_names]
+    score_nodes = {}
+    for spec in stacking.specs:
+        n = Node(score_name(spec.domain), f=create_booster_f(spec.features, spec.booster),
+                 args=[])
+        score_nodes[spec.domain] = n
+        nodes.append(n)
+
+    def _identity(s):
+        return np.asarray(s).reshape(-1)
+
+    meta_node = Node(
+        "score_meta",
+        f=create_booster_f(stacking.meta_features, stacking.meta_booster),
+        args=[],
+    )
+    nodes.append(meta_node)
+    target = Node(target_name(), f=_identity, args=[], is_target_node=True)
+    nodes.append(target)
+    graph = Graph(nodes)
+
+    links = CausalLinks()
+    for src, dst in causal_edges():
+        links.add_causes_effects([src], [dst])
+
+    for spec in stacking.specs:
+        links.add_causes_effects(spec.features, [score_name(spec.domain)],
+                                 models=[create_booster_f(spec.features, spec.booster)])
+
+    links.add_causes_effects(
+        stacking.meta_features,
+        ["score_meta"],
+        models=[create_booster_f(stacking.meta_features, stacking.meta_booster)],
+    )
+    links.add_causes_effects(["score_meta"], [target_name()], models=[_identity])
+    graph.add_links(links)
+
+    name2node = {n.name: n for n in graph.nodes}
+    for spec in stacking.specs:
+        name2node[score_name(spec.domain)].f = create_booster_f(spec.features, spec.booster)
+    name2node["score_meta"].f = create_booster_f(stacking.meta_features, stacking.meta_booster)
+    name2node[target_name()].f = _identity
+
+    struct_cols = [c for c in feature_names if c in X.columns]
+    graph.fit_missing_links(X[struct_cols], method="linear")
+    for spec in stacking.specs:
+        name2node[score_name(spec.domain)].f = create_booster_f(spec.features, spec.booster)
+    name2node["score_meta"].f = create_booster_f(stacking.meta_features, stacking.meta_booster)
+    name2node[target_name()].f = _identity
+    return graph
+
+
+def explain_stacking(graph: Graph, bg: pd.DataFrame, fg: pd.DataFrame,
+                     nruns: int = 8, silent: bool = False):
+    cols = [n.name for n in graph.nodes if not n.is_target_node and not n.is_noise_node]
+    # GraphExplainer requires matching columns; keep only observed columns in bg/fg
+    use = [c for c in bg.columns if c in cols]
+    explainer = GraphExplainer(graph, bg[use], nruns=nruns, silent=silent)
+    return explainer.shap_values(fg[use])
+
+
+def _mean_credit(val, idx: int):
+    arr = np.asarray(val)
+    if arr.ndim == 0:
+        return float(arr)
+    if idx < 0:
+        return float(arr.mean())
+    if arr.ndim == 1:
+        return float(arr[idx] if idx < arr.shape[0] else arr.mean())
+    return float(arr[idx].mean()) if idx < arr.shape[0] else float(arr.mean())
+
+
+def edge_credit_table(cf, idx: int = 0) -> pd.DataFrame:
+    rows = []
+    for src, dests in cf.edge_credit.items():
+        for dst, val in dests.items():
+            rows.append({
+                "src": src.name if hasattr(src, "name") else str(src),
+                "dst": dst.name if hasattr(dst, "name") else str(dst),
+                "credit": _mean_credit(val, idx),
+            })
+    return pd.DataFrame(rows)
+
+
+def sf_ranking_table(cf, stacking: StackingResult, idx: int = 0,
+                     include_asv: bool = True) -> pd.DataFrame:
+    """Flat ranking by |credit(feature → score_d)|, already on ΔP(NPL) scale."""
+    name2node = {n.name: n for n in cf.graph.nodes}
+    incoming = defaultdict(list)
+    outgoing = defaultdict(list)
+    for src, dests in cf.edge_credit.items():
+        for dst in dests:
+            incoming[dst.name].append(src.name)
+            outgoing[src.name].append(dst.name)
+
+    asv = {}
+    if include_asv:
+        raw = cf.get_asv_edge_credit(idx=idx, aggregate=True)
+        for src, dests in raw.items():
+            sname = src.name if hasattr(src, "name") else str(src)
+            asv[sname] = float(sum(np.asarray(v).mean() if np.ndim(v) else float(v)
+                                   for v in dests.values()))
+
+    rows = []
+    for spec in stacking.specs:
+        score = score_name(spec.domain)
+        score_node = name2node[score]
+        for feat in spec.features:
+            src_node = name2node.get(feat)
+            if src_node is None:
+                continue
+            val = cf.edge_credit.get(src_node, {}).get(score_node, 0)
+            credit = _mean_credit(val, idx)
+            role = "source" if src_node.args == [] else "intermediate"
+            rows.append({
+                "feature": feat,
+                "domain": spec.domain,
+                "credit_to_score": credit,
+                "abs_credit": abs(credit),
+                "role": role,
+                "incoming_from": ", ".join(incoming.get(feat, [])[:6]),
+                "outgoing_to": ", ".join(outgoing.get(feat, [])[:6]),
+                "asv": asv.get(feat, 0.0),
+            })
+    table = pd.DataFrame(rows)
+    if table.empty:
+        return table
+    return table.sort_values("abs_credit", ascending=False).reset_index(drop=True)
+
+
+def path_edges_table(cf, idx: int = 0, min_abs: float = 1e-8) -> pd.DataFrame:
+    tbl = edge_credit_table(cf, idx=idx)
+    scores = {score_name(d) for d in DOMAIN_ORDER}
+    mask = (~tbl["src"].isin(scores)) & (~tbl["dst"].isin(scores)) & (tbl["dst"] != target_name())
+    out = tbl.loc[mask].copy()
+    out["abs_credit"] = out["credit"].abs()
+    return out.loc[out["abs_credit"] >= min_abs].sort_values("abs_credit", ascending=False)
+
+
+def summarize_stacking_credits(cf, stacking: StackingResult, idx: int = 0) -> pd.DataFrame:
+    name2node = {n.name: n for n in cf.graph.nodes}
+    meta = name2node["score_meta"]
+    rows = []
+    for spec in stacking.specs:
+        score = name2node[score_name(spec.domain)]
+        cred_st = _mean_credit(cf.edge_credit.get(score, {}).get(meta, 0), idx)
+        feat_sum = 0.0
+        for feat in spec.features:
+            src = name2node[feat]
+            feat_sum += _mean_credit(cf.edge_credit.get(src, {}).get(score, 0), idx)
+        rows.append({
+            "domain": spec.domain,
+            "credit_score_to_target": cred_st,
+            "sum_feature_to_score": feat_sum,
+            "conservation_gap": feat_sum - cred_st,
+        })
+    return pd.DataFrame(rows)
+
+
+def conservation_errors(cf, stacking: StackingResult, fg: pd.DataFrame,
+                        bg: pd.DataFrame, idx: int = 0) -> dict:
+    name2node = {n.name: n for n in cf.graph.nodes}
+    target = name2node[target_name()]
+    meta = name2node["score_meta"]
+    pred_fg = float(np.asarray(target.target).ravel()[idx])
+    pred_bg = float(np.asarray(target.baseline).ravel()[idx] if np.ndim(target.baseline)
+                    else target.baseline)
+    cred_meta = _mean_credit(cf.edge_credit.get(meta, {}).get(target, 0), idx)
+    score_sum = 0.0
+    feat_gaps = []
+    for spec in stacking.specs:
+        score = name2node[score_name(spec.domain)]
+        cred_st = _mean_credit(cf.edge_credit.get(score, {}).get(meta, 0), idx)
+        score_sum += cred_st
+        feat_sum = sum(
+            _mean_credit(cf.edge_credit.get(name2node[f], {}).get(score, 0), idx)
+            for f in spec.features
+        )
+        feat_gaps.append(abs(feat_sum - cred_st))
+    extra = 0.0
+    for feat in stacking.meta_features:
+        if feat.startswith("score_"):
+            continue
+        node = name2node.get(feat)
+        if node is not None:
+            extra += _mean_credit(cf.edge_credit.get(node, {}).get(meta, 0), idx)
+    delta = pred_fg - pred_bg
+    return {
+        "pred_fg": pred_fg,
+        "pred_bg": pred_bg,
+        "delta": delta,
+        "credit_meta_to_target": cred_meta,
+        "sum_score_to_meta": score_sum + extra,
+        "gap_delta": cred_meta - delta,
+        "gap_meta": (score_sum + extra) - cred_meta,
+        "max_feat_score_gap": max(feat_gaps) if feat_gaps else 0.0,
+    }
