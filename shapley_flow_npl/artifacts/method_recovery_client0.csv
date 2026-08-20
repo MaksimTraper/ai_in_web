@@ -1,5 +1,5 @@
 method,precision@15,recall@15,median_rank,source_recall@15,sink_recall@15,top5
-SF,0.4666666666666667,0.4666666666666667,20.0,0.4,0.5,"is_fzn_risk_segm, days_of_delay_sum_sum_6, cnt_fact_oper, overdue_amt_sum_6, restr_max_3"
-ASV,0.13333333333333333,0.13333333333333333,282.0,0.4,0.0,"is_fzn_risk_segm, cnt_fact_oper, overdue_amt, restr_flag, overdue_cnt"
-TreeSHAP×meta,0.4666666666666667,0.4666666666666667,17.0,0.6,0.5,"is_fzn_risk_segm, days_of_delay_sum_sum_6, cnt_fact_oper, overdue_amt_sum_6, restr_max_sum_6"
-KernelSHAP,0.3333333333333333,0.3333333333333333,78.0,0.4,0.5,"is_fzn_risk_segm, days_of_delay_sum_sum_6, cnt_fact_oper, restr_max_sum_6, overdue_amt_sum_6"
+SF,0.3333333333333333,0.3333333333333333,20.0,0.2,0.0,"is_fzn_risk_segm, days_of_delay_sum_sum_6, claims_amt_open, worst_status, txn_stock_040_w6"
+ASV,0.26666666666666666,0.26666666666666666,114.0,0.6,0.0,"is_fzn_risk_segm, zone, txn_stock_010, stage_code_1, txn_stock_040"
+TreeSHAP×meta,0.6,0.6,9.0,0.4,0.5,"is_fzn_risk_segm, claims_amt_open, worst_status, cnt_fact_oper, days_of_delay_sum_sum_6"
+KernelSHAP,0.26666666666666666,0.26666666666666666,77.0,0.4,0.0,"is_fzn_risk_segm, zone, worst_status, days_of_delay_sum_sum_6, txn_stock_019_w6"
