@@ -1,10 +1,10 @@
-NPL 5+ full-graph Shapley Flow
-================================
+NPL 5+ full-graph Shapley Flow (re-run)
+=======================================
 N=3000  seed=7  nruns=8  n_fg=8  nodes=530  edges=953
-event rate=0.209  stacking AUC=0.897  SF wall time=41s
+event rate=0.209  stacking AUC=0.897  SF wall time=41.3s
 
 Domain OOF AUC
-  credit_history      0.881   (98 feats, 5 unique drivers + shared risk)
+  credit_history      0.881
   claims              0.776
   transactions        0.773
   finance             0.735
@@ -12,22 +12,22 @@ Domain OOF AUC
   project_rp          0.555
   meta                0.897
 
-Conservation (client 0): |gap| ~ 1e-8
+Conservation (client 0): |gap| ~ 2.5e-7
   Σ credit(score → meta) == credit(meta → NPL) == pred_fg − pred_bg
 
 Recovery@15 vs 15 synthetic drivers (unique features, 8 clients)
-  mean precision=0.358  mean recall=0.358
-  credit_history is top-1 domain for all 8 clients
+  mean precision=0.408  mean recall=0.408
+  top-1 domain: credit_history 7/8, transactions 1/8
 
 Client 0 (id=2828, y=1, pred=0.867): ΔP ≈ +0.80
-  credit_history  +0.74
-  transactions    +0.08
-  top edges: is_fzn_risk_segm → score_credit_history,
-             days_of_delay_sum_sum_6, overdue_amt_sum_6, cnt_fact_oper
-  sinks (ASV=0): days_of_delay_sum_sum_6, paidmoney_rel_ssud_zad_rub
-  sources (ASV≠0): is_fzn_risk_segm, cnt_fact_oper
+  credit_history  +0.73
+  finance         +0.05
+  transactions    +0.04
+  claims          +0.03
+  client_environment −0.05
+  top: is_fzn_risk_segm → score_credit_history (+0.43, source, ASV≠0)
+       days_of_delay_sum_sum_6 (+0.14, sink, ASV=0)
+       restr_max_3, cnt_fact_oper, overdue_amt_sum_6
 
-SF vs TreeSHAP×meta (client 0): Spearman ≈ 0.30, top-15 overlap=7
+SF vs TreeSHAP×meta (client 0): Spearman ≈ 0.26, top-15 overlap=8
 KernelSHAP skipped on 500+ columns.
-
-DAG checks: acyclic, no reverse-time 12→3 windows.

@@ -52,30 +52,30 @@
       "auc": 0.8974288148229893
     }
   ],
-  "sf_seconds": 41.14572215080261,
+  "sf_seconds": 41.256600856781006,
   "conservation_client0": {
     "pred_fg": 0.9228898286819458,
     "pred_bg": 0.12417589128017426,
     "delta": 0.7987139374017715,
-    "credit_meta_to_target": 0.7987139225006104,
-    "sum_score_to_meta": 0.7987139928154647,
-    "gap_delta": -1.4901161193847656e-08,
-    "gap_meta": 7.031485438346863e-08,
-    "max_feat_score_gap": 6.402842700481415e-08
+    "credit_meta_to_target": 0.7987136840820312,
+    "sum_score_to_meta": 0.7987139467149973,
+    "gap_delta": -2.5331974029541016e-07,
+    "gap_meta": 2.6263296604156494e-07,
+    "max_feat_score_gap": 4.6566128730773926e-09
   },
-  "recovery_mean_precision": 0.35833333333333334,
-  "recovery_mean_recall": 0.35833333333333334,
+  "recovery_mean_precision": 0.4083333333333333,
+  "recovery_mean_recall": 0.4083333333333333,
   "stability": {
     "feature_top1": {
       "is_fzn_risk_segm": 3,
-      "cnt_fact_oper": 1,
-      "restr_max_3": 1,
+      "cnt_fact_oper": 2,
+      "paidmoney_rel_ssud_zad_rub": 1,
       "days_of_delay_sum_sum_6": 1,
-      "claims_amt_open": 1,
       "worst_status": 1
     },
     "domain_top1": {
-      "credit_history": 8
+      "credit_history": 7,
+      "transactions": 1
     }
   },
   "drivers": [
@@ -98,96 +98,105 @@
   "foreground": [
     {
       "k": 15,
-      "precision": 0.3333333333333333,
-      "recall": 0.3333333333333333,
+      "precision": 0.4666666666666667,
+      "recall": 0.4666666666666667,
       "hits": [
         "is_fzn_risk_segm",
         "days_of_delay_sum_sum_6",
+        "restr_max_3",
         "cnt_fact_oper",
-        "stage_code_1",
-        "restr_max_3"
+        "overdue_amt_sum_6",
+        "claims_amt_open",
+        "paidmoney_rel_ssud_zad_rub"
       ],
-      "median_rank": 27.0,
+      "median_rank": 37.0,
       "client": 2828,
       "y": 1,
       "pred": 0.8665773272514343
     },
     {
       "k": 15,
-      "precision": 0.26666666666666666,
-      "recall": 0.26666666666666666,
+      "precision": 0.4666666666666667,
+      "recall": 0.4666666666666667,
       "hits": [
         "cnt_fact_oper",
         "stage_code_1",
-        "cash_gap_ratio",
-        "claims_amt_open"
+        "claims_amt_open",
+        "days_of_delay_sum_sum_6",
+        "paidmoney_rel_ssud_zad_rub",
+        "prvsn_rate_1",
+        "cash_gap_ratio"
       ],
-      "median_rank": 46.0,
+      "median_rank": 17.0,
       "client": 1861,
       "y": 1,
       "pred": 0.21017350256443024
     },
     {
       "k": 15,
-      "precision": 0.26666666666666666,
-      "recall": 0.26666666666666666,
+      "precision": 0.4,
+      "recall": 0.4,
       "hits": [
         "is_fzn_risk_segm",
         "days_of_delay_sum_sum_6",
         "cnt_fact_oper",
-        "paidmoney_rel_ssud_zad_rub"
+        "claims_amt_open",
+        "cash_gap_ratio",
+        "prvsn_rate_1"
       ],
-      "median_rank": 80.0,
+      "median_rank": 30.0,
       "client": 2695,
       "y": 1,
       "pred": 0.6689319014549255
     },
     {
       "k": 15,
-      "precision": 0.3333333333333333,
-      "recall": 0.3333333333333333,
+      "precision": 0.6,
+      "recall": 0.6,
       "hits": [
         "is_fzn_risk_segm",
         "claims_amt_open",
-        "restr_max_3",
         "overdue_amt_sum_6",
-        "days_of_delay_sum_sum_6"
+        "paidmoney_rel_ssud_zad_rub",
+        "restr_max_3",
+        "cnt_fact_oper",
+        "days_of_delay_sum_sum_6",
+        "prvsn_rate_1",
+        "cash_gap_ratio"
       ],
-      "median_rank": 34.0,
+      "median_rank": 8.0,
       "client": 2082,
       "y": 1,
       "pred": 0.722586989402771
     },
     {
       "k": 15,
-      "precision": 0.3333333333333333,
-      "recall": 0.3333333333333333,
+      "precision": 0.26666666666666666,
+      "recall": 0.26666666666666666,
       "hits": [
-        "restr_max_3",
-        "days_of_delay_sum_sum_6",
         "paidmoney_rel_ssud_zad_rub",
         "txn_cnt_sum_3",
-        "claims_amt_open"
+        "claims_amt_open",
+        "restr_max_3"
       ],
-      "median_rank": 79.0,
+      "median_rank": 59.0,
       "client": 171,
       "y": 0,
       "pred": 0.04751145839691162
     },
     {
       "k": 15,
-      "precision": 0.4666666666666667,
-      "recall": 0.4666666666666667,
+      "precision": 0.4,
+      "recall": 0.4,
       "hits": [
-        "days_of_delay_sum_sum_6",
         "cnt_fact_oper",
+        "days_of_delay_sum_sum_6",
         "restr_max_3",
-        "cash_gap_ratio",
         "stage_code_1",
-        "claims_amt_open",
-        "escrow_fact_dev_plan"
+        "paidmoney_rel_ssud_zad_rub",
+        "cash_gap_ratio"
       ],
-      "median_rank": 24.0,
+      "median_rank": 62.0,
       "client": 683,
       "y": 0,
       "pred": 0.31919753551483154
@@ -197,32 +206,29 @@
       "precision": 0.4,
       "recall": 0.4,
       "hits": [
-        "claims_amt_open",
         "days_of_delay_sum_sum_6",
         "stage_code_1",
         "paidmoney_rel_ssud_zad_rub",
+        "claims_amt_open",
         "cash_gap_ratio",
-        "cnt_fact_oper"
+        "overdue_amt_sum_6"
       ],
-      "median_rank": 23.0,
+      "median_rank": 165.0,
       "client": 919,
       "y": 0,
       "pred": 0.03432675451040268
     },
     {
       "k": 15,
-      "precision": 0.4666666666666667,
-      "recall": 0.4666666666666667,
+      "precision": 0.26666666666666666,
+      "recall": 0.26666666666666666,
       "hits": [
         "days_of_delay_sum_sum_6",
-        "cnt_fact_oper",
-        "restr_max_3",
         "paidmoney_rel_ssud_zad_rub",
-        "overdue_amt_sum_6",
-        "stage_code_1",
-        "cash_gap_ratio"
+        "claims_amt_open",
+        "cnt_fact_oper"
       ],
-      "median_rank": 31.0,
+      "median_rank": 38.0,
       "client": 873,
       "y": 0,
       "pred": 0.033844441175460815
