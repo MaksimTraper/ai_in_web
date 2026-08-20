@@ -97,25 +97,21 @@ def rank_overlap(a: pd.DataFrame, b: pd.DataFrame, k: int = 15) -> dict:
     fa = list(dict.fromkeys(a.drop_duplicates("feature")["feature"].tolist()))
     fb = list(dict.fromkeys(b.drop_duplicates("feature")["feature"].tolist()))
     top_a, top_b = set(fa[:k]), set(fb[:k])
-    merged = a.drop_duplicates("feature").merge(
-        b.drop_duplicates("feature")[["feature", "abs_credit"]],
-        on="feature", how="inner", suffixes=("_a", "_b"),
-    )
+
+    def signed(df: pd.DataFrame) -> pd.DataFrame:
+        out = df.drop_duplicates("feature")
+        if "credit_to_score" in out.columns:
+            col = "credit_to_score"
+        elif "credit" in out.columns:
+            col = "credit"
+        else:
+            col = "abs_credit"
+        return out[["feature", col]].rename(columns={col: "credit"})
+
+    m2 = signed(a).merge(signed(b), on="feature", suffixes=("_a", "_b"))
     spear = None
-    if "credit_to_score" in a.columns and "credit" in b.columns:
-        m2 = a.drop_duplicates("feature").merge(
-            b.drop_duplicates("feature")[["feature", "credit"]],
-            on="feature", how="inner",
-        )
-        if len(m2) > 5:
-            spear = float(m2["credit_to_score"].corr(m2["credit"], method="spearman"))
-    elif "credit" in a.columns and "credit" in b.columns:
-        m2 = a.drop_duplicates("feature").merge(
-            b.drop_duplicates("feature")[["feature", "credit"]],
-            on="feature", how="inner", suffixes=("_a", "_b"),
-        )
-        if len(m2) > 5:
-            spear = float(m2["credit_a"].corr(m2["credit_b"], method="spearman"))
+    if len(m2) > 5:
+        spear = float(m2["credit_a"].corr(m2["credit_b"], method="spearman"))
     return {
         "overlap": len(top_a & top_b),
         "jaccard": len(top_a & top_b) / max(len(top_a | top_b), 1),
@@ -148,6 +144,7 @@ def kernelshap_rankings(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataF
     """Independent KernelSHAP of P(NPL) as a function of raw features (not scores)."""
     import shap
 
+    np.random.seed(7)
     f = stacking_predict_fn(stacking, feature_names)
     bg_x = bg[feature_names]
     fg_x = fg[feature_names]

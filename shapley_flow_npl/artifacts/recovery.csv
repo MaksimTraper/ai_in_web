@@ -1,9 +1,9 @@
 k,precision,recall,hits,median_rank,client,y,pred
-15,0.4666666666666667,0.4666666666666667,"['is_fzn_risk_segm', 'days_of_delay_sum_sum_6', 'restr_max_3', 'cnt_fact_oper', 'overdue_amt_sum_6', 'claims_amt_open', 'paidmoney_rel_ssud_zad_rub']",37.0,2828,1,0.8665773272514343
-15,0.4666666666666667,0.4666666666666667,"['cnt_fact_oper', 'stage_code_1', 'claims_amt_open', 'days_of_delay_sum_sum_6', 'paidmoney_rel_ssud_zad_rub', 'prvsn_rate_1', 'cash_gap_ratio']",17.0,1861,1,0.21017350256443024
-15,0.4,0.4,"['is_fzn_risk_segm', 'days_of_delay_sum_sum_6', 'cnt_fact_oper', 'claims_amt_open', 'cash_gap_ratio', 'prvsn_rate_1']",30.0,2695,1,0.6689319014549255
-15,0.6,0.6,"['is_fzn_risk_segm', 'claims_amt_open', 'overdue_amt_sum_6', 'paidmoney_rel_ssud_zad_rub', 'restr_max_3', 'cnt_fact_oper', 'days_of_delay_sum_sum_6', 'prvsn_rate_1', 'cash_gap_ratio']",8.0,2082,1,0.722586989402771
-15,0.26666666666666666,0.26666666666666666,"['paidmoney_rel_ssud_zad_rub', 'txn_cnt_sum_3', 'claims_amt_open', 'restr_max_3']",59.0,171,0,0.04751145839691162
-15,0.4,0.4,"['cnt_fact_oper', 'days_of_delay_sum_sum_6', 'restr_max_3', 'stage_code_1', 'paidmoney_rel_ssud_zad_rub', 'cash_gap_ratio']",62.0,683,0,0.31919753551483154
-15,0.4,0.4,"['days_of_delay_sum_sum_6', 'stage_code_1', 'paidmoney_rel_ssud_zad_rub', 'claims_amt_open', 'cash_gap_ratio', 'overdue_amt_sum_6']",165.0,919,0,0.03432675451040268
-15,0.26666666666666666,0.26666666666666666,"['days_of_delay_sum_sum_6', 'paidmoney_rel_ssud_zad_rub', 'claims_amt_open', 'cnt_fact_oper']",38.0,873,0,0.033844441175460815
+15,0.4666666666666667,0.4666666666666667,"['is_fzn_risk_segm', 'days_of_delay_sum_sum_6', 'cnt_fact_oper', 'overdue_amt_sum_6', 'restr_max_3', 'claims_amt_open', 'paidmoney_rel_ssud_zad_rub']",20.0,2828,1,0.8665773272514343
+15,0.4666666666666667,0.4666666666666667,"['cnt_fact_oper', 'claims_amt_open', 'days_of_delay_sum_sum_6', 'paidmoney_rel_ssud_zad_rub', 'prvsn_rate_1', 'cash_gap_ratio', 'stage_code_1']",39.0,1861,1,0.21017350256443024
+15,0.3333333333333333,0.3333333333333333,"['is_fzn_risk_segm', 'days_of_delay_sum_sum_6', 'cnt_fact_oper', 'claims_amt_open', 'cash_gap_ratio']",23.0,2695,1,0.6689319014549255
+15,0.4,0.4,"['is_fzn_risk_segm', 'restr_max_3', 'claims_amt_open', 'overdue_amt_sum_6', 'days_of_delay_sum_sum_6', 'cnt_fact_oper']",26.0,2082,1,0.722586989402771
+15,0.26666666666666666,0.26666666666666666,"['days_of_delay_sum_sum_6', 'stage_code_1', 'paidmoney_rel_ssud_zad_rub', 'txn_cnt_sum_3']",72.0,171,0,0.04751145839691162
+15,0.3333333333333333,0.3333333333333333,"['days_of_delay_sum_sum_6', 'restr_max_3', 'cnt_fact_oper', 'cash_gap_ratio', 'escrow_fact_dev_plan']",50.0,683,0,0.31919753551483154
+15,0.4666666666666667,0.4666666666666667,"['claims_amt_open', 'days_of_delay_sum_sum_6', 'paidmoney_rel_ssud_zad_rub', 'cash_gap_ratio', 'overdue_amt_sum_6', 'stage_code_1', 'cnt_fact_oper']",73.0,919,0,0.03432675451040268
+15,0.3333333333333333,0.3333333333333333,"['days_of_delay_sum_sum_6', 'cnt_fact_oper', 'paidmoney_rel_ssud_zad_rub', 'restr_max_3', 'cash_gap_ratio']",34.0,873,0,0.033844441175460815

@@ -1,186 +1,190 @@
 feature,domain,credit_to_score,abs_credit,role,incoming_from,outgoing_to,asv
-days_of_delay_sum_sum_6,credit_history,-0.025367524474859238,0.025367524474859238,intermediate,"cnt_fact_oper, days_of_delay_sum_sum_6 noise","claims_amt_open, score_credit_history, court_risk_flag",0.0
-stage_code_1,credit_history,0.023155927658081055,0.023155927658081055,source,,"score_credit_history, stage_code_1_sum_6, stage_code_1_sum_3, stage_code_1_cnt_6, stage_code_1_max_3, stage_code_1_sum_12",0.029914524406194687
-paidmoney_rel_ssud_zad_rub,transactions,-0.022999059408903122,0.022999059408903122,intermediate,"txn_stock_011, txn_stock_007, txn_stock_006, txn_stock_003, txn_stock_008, txn_stock_009",score_transactions,0.0
-claims_amt_open,claims,-0.02060616761445999,0.02060616761445999,intermediate,"worst_status, days_of_delay_sum_sum_6, is_fzn_risk_segm, overdue_amt_sum_6, claims_amt_open noise","clm_aux_012, clm_aux_011, clm_aux_009, clm_aux_008, clm_aux_013, clm_aux_016",0.0
-cash_gap_ratio,transactions,0.012253064662218094,0.012253064662218094,intermediate,"txn_stock_011, cash_gap_ratio noise, txn_stock_007, txn_stock_006, is_fzn_risk_segm, txn_stock_003",score_transactions,0.0
-clm_aux_016,claims,-0.010143361985683441,0.010143361985683441,intermediate,"claims_amt_open, clm_aux_016 noise",score_claims,0.0
-clm_aux_004,claims,-0.008497568778693676,0.008497568778693676,intermediate,"claims_amt_open, clm_aux_004 noise",score_claims,0.0
-stage_code_1_max_6,credit_history,0.005606083665043116,0.005606083665043116,intermediate,"stage_code_1_max_6 noise, stage_code_1",score_credit_history,0.0
-overdue_amt_sum_6,credit_history,-0.004623018205165863,0.004623018205165863,intermediate,"overdue_amt_sum_6 noise, overdue_amt","claims_amt_open, court_risk_flag, score_credit_history",0.0
-clm_aux_017,claims,0.004526915960013866,0.004526915960013866,intermediate,"claims_amt_open, clm_aux_017 noise",score_claims,0.0
-court_risk_flag,claims,0.004074327182024717,0.004074327182024717,intermediate,"worst_status, days_of_delay_sum_sum_6, overdue_amt_sum_6, court_risk_flag noise",score_claims,0.0
-txn_stock_017,transactions,-0.0040330588817596436,0.0040330588817596436,source,,"score_transactions, txn_stock_017_w12, txn_stock_017_w3, txn_stock_017_w6",-0.004374941810965538
-stage_code_1_max_3,credit_history,0.003896147944033146,0.003896147944033146,intermediate,"stage_code_1_max_3 noise, stage_code_1",score_credit_history,0.0
-clm_aux_003,claims,-0.0034915944561362267,0.0034915944561362267,intermediate,"claims_amt_open, clm_aux_003 noise",score_claims,0.0
-txn_stock_026_w12,transactions,0.003367561846971512,0.003367561846971512,intermediate,"txn_stock_026, txn_stock_026_w12 noise",score_transactions,0.0
-claims_amt_max_6,claims,-0.002910585142672062,0.002910585142672062,source,,score_claims,-0.002910585142672062
-txn_stock_017_w12,transactions,-0.0028673242777585983,0.0028673242777585983,intermediate,"txn_stock_017_w12 noise, txn_stock_017",score_transactions,0.0
-stage_code_1_sum_12,credit_history,-0.002625781111419201,0.002625781111419201,intermediate,"stage_code_1_sum_12 noise, stage_code_1",score_credit_history,0.0
-txn_stock_035_w6,transactions,-0.0025297142565250397,0.0025297142565250397,intermediate,"txn_stock_035_w6 noise, txn_stock_035",score_transactions,0.0
-sales_pace,project_rp,-0.0024508663918823004,0.0024508663918823004,source,,score_project_rp,-0.0024508663918823004
-txn_stock_020_w12,transactions,-0.0024182992056012154,0.0024182992056012154,intermediate,"txn_stock_020, txn_stock_020_w12 noise",score_transactions,0.0
-ebitda_sum_12,finance,0.002255445346236229,0.002255445346236229,intermediate,"ebitda, ebitda_sum_12 noise",score_finance,0.0
-debt_sum_12,finance,-0.002255445346236229,0.002255445346236229,intermediate,"debt_sum_12 noise, debt",score_finance,0.0
-txn_stock_008,transactions,0.0021054064854979515,0.0021054064854979515,source,,"txn_stock_008_w12, cash_gap_ratio, txn_stock_008_w3, payment_coverage_ratio, paidmoney_rel_ssud_zad_rub, score_transactions",0.0064751943573355675
-restr_cnt_cnt_3,credit_history,0.002067160326987505,0.002067160326987505,intermediate,"restr_cnt_cnt_3 noise, restr_cnt",score_credit_history,0.0
-cash_sum_3,finance,0.0019130483269691467,0.0019130483269691467,intermediate,"cash, cash_sum_3 noise",score_finance,0.0
-clm_aux_007,claims,0.001769079826772213,0.001769079826772213,intermediate,"clm_aux_007 noise, claims_amt_open",score_claims,0.0
-txn_stock_039,transactions,0.001740892417728901,0.001740892417728901,source,,"txn_stock_039_w3, txn_stock_039_w12, score_transactions, txn_stock_039_w6",0.001740892417728901
-claims_amt_cnt_3,claims,-0.00170928705483675,0.00170928705483675,source,,score_claims,-0.00170928705483675
-txn_stock_008_w3,transactions,-0.0015787705779075623,0.0015787705779075623,intermediate,"txn_stock_008_w3 noise, txn_stock_008",score_transactions,0.0
-restr_max_max_6,credit_history,0.0015602060593664646,0.0015602060593664646,intermediate,"restr_max, restr_max_max_6 noise",score_credit_history,0.0
-txn_stock_029_w6,transactions,0.0015510637313127518,0.0015510637313127518,intermediate,"txn_stock_029, txn_stock_029_w6 noise",score_transactions,0.0
-clm_aux_008,claims,0.0015260269865393639,0.0015260269865393639,intermediate,"clm_aux_008 noise, claims_amt_open",score_claims,0.0
-txn_stock_010_w12,transactions,-0.0014024036936461926,0.0014024036936461926,intermediate,"txn_stock_010_w12 noise, txn_stock_010",score_transactions,0.0
-overdue_cnt_max_3,credit_history,-0.0013508237898349762,0.0013508237898349762,intermediate,"overdue_cnt_max_3 noise, overdue_cnt",score_credit_history,0.0
-claim_age_max,claims,-0.001277262344956398,0.001277262344956398,source,,score_claims,-0.001277262344956398
-construction_stage,project_rp,0.0012404676526784897,0.0012404676526784897,source,,score_project_rp,0.0012404676526784897
-overdue_amt_sum_12,credit_history,0.0012213364243507385,0.0012213364243507385,intermediate,"overdue_amt_sum_12 noise, overdue_amt",score_credit_history,0.0
-overdue_cnt_sum_6,credit_history,0.0011943569406867027,0.0011943569406867027,intermediate,"overdue_cnt_sum_6 noise, overdue_cnt",score_credit_history,0.0
-days_of_delay_max_3,credit_history,0.0011901366524398327,0.0011901366524398327,intermediate,"days_of_delay, days_of_delay_max_3 noise",score_credit_history,0.0
-txn_stock_001_w6,transactions,0.0011763637885451317,0.0011763637885451317,intermediate,"txn_stock_001_w6 noise, txn_stock_001",score_transactions,0.0
-txn_stock_034_w12,transactions,0.0011607687920331955,0.0011607687920331955,intermediate,"txn_stock_034, txn_stock_034_w12 noise",score_transactions,0.0
-txn_stock_020_w3,transactions,0.0011234935373067856,0.0011234935373067856,intermediate,"txn_stock_020_w3 noise, txn_stock_020",score_transactions,0.0
-restr_cnt,credit_history,0.0010603265836834908,0.0010603265836834908,source,,"restr_cnt_max_12, restr_cnt_sum_12, restr_cnt_max_3, restr_cnt_sum_3, restr_cnt_max_6, restr_cnt_cnt_3",0.00426847767084837
-txn_stock_030_w6,transactions,-0.0010550334118306637,0.0010550334118306637,intermediate,"txn_stock_030, txn_stock_030_w6 noise",score_transactions,0.0
-clm_aux_014,claims,0.00105359498411417,0.00105359498411417,intermediate,"claims_amt_open, clm_aux_014 noise",score_claims,0.0
-claims_amt_max_12,claims,-0.00105359498411417,0.00105359498411417,source,,score_claims,-0.00105359498411417
-txn_stock_015,transactions,-0.0010211421176791191,0.0010211421176791191,source,,"score_transactions, txn_stock_015_w6, txn_stock_015_w12, txn_stock_015_w3",-0.0010211421176791191
-txn_stock_008_w6,transactions,0.0009975358843803406,0.0009975358843803406,intermediate,"txn_stock_008_w6 noise, txn_stock_008",score_transactions,0.0
-txn_stock_031_w3,transactions,-0.0009515336714684963,0.0009515336714684963,intermediate,"txn_stock_031, txn_stock_031_w3 noise",score_transactions,0.0
-escrow_cover_ratio,project_rp,-0.0008931886404752731,0.0008931886404752731,intermediate,"escrow_fact_dev_plan, escrow_cover_ratio noise",score_project_rp,0.0
-payroll_stock,transactions,0.0008764171507209539,0.0008764171507209539,source,,score_transactions,0.0008764171507209539
-stage_code_1_cnt_3,credit_history,-0.0008359067142009735,0.0008359067142009735,intermediate,"stage_code_1_cnt_3 noise, stage_code_1",score_credit_history,0.0
-txn_stock_019_w12,transactions,0.0007986477576196194,0.0007986477576196194,intermediate,"txn_stock_019_w12 noise, txn_stock_019",score_transactions,0.0
-clm_aux_002,claims,-0.0007851533591747284,0.0007851533591747284,intermediate,"claims_amt_open, clm_aux_002 noise",score_claims,0.0
-txn_stock_029_w12,transactions,0.0007745698094367981,0.0007745698094367981,intermediate,"txn_stock_029, txn_stock_029_w12 noise",score_transactions,0.0
-claims_amt_sum_3,claims,0.000717473216354847,0.000717473216354847,source,,score_claims,0.000717473216354847
-txn_stock_013_w3,transactions,-0.0006488170474767685,0.0006488170474767685,intermediate,"txn_stock_013, txn_stock_013_w3 noise",score_transactions,0.0
-insufficient_dog_cnt_12,project_rp,-0.0006059266161173582,0.0006059266161173582,intermediate,"insufficient_dog_cnt_6, insufficient_dog_cnt_12 noise",score_project_rp,0.0
-rp_delay_days,project_rp,0.0005781375803053379,0.0005781375803053379,source,,score_project_rp,0.0005781375803053379
-clm_aux_013,claims,0.0005597816780209541,0.0005597816780209541,intermediate,"claims_amt_open, clm_aux_013 noise",score_claims,0.0
-transfer_in_stock,transactions,-0.0005528554320335388,0.0005528554320335388,source,,score_transactions,-0.0005528554320335388
-cash_sum_6,finance,-0.0005316734313964844,0.0005316734313964844,intermediate,"cash_sum_6 noise, cash",score_finance,0.0
-txn_stock_038_w3,transactions,0.0004993760958313942,0.0004993760958313942,intermediate,"txn_stock_038_w3 noise, txn_stock_038",score_transactions,0.0
-clm_aux_009,claims,0.0004957648925483227,0.0004957648925483227,intermediate,"clm_aux_009 noise, claims_amt_open",score_claims,0.0
-cash,finance,-0.00048455409705638885,0.00048455409705638885,source,,"fund_gap, cash_sum_12, score_finance, cash_avg_12, cash_sum_6, escrow_fact_dev_plan",-0.001378846587613225
-fund_gap,project_rp,-0.0004317895509302616,0.0004317895509302616,intermediate,"revenue, fund_gap noise, prvsn_rate_1, cash, debt, ebitda_margin",score_project_rp,0.0
-escrow_fact_dev_plan,project_rp,-0.0003958386369049549,0.0003958386369049549,intermediate,"revenue, prvsn_rate_1, cash, debt, escrow_fact_dev_plan noise, ebitda_margin","score_project_rp, escrow_cover_ratio",0.0
-claims_won_share,claims,0.0003860238939523697,0.0003860238939523697,source,,score_claims,0.0003860238939523697
-insufficient_dog_cnt_6,project_rp,0.0003736112266778946,0.0003736112266778946,intermediate,"insufficient_dog_cnt_3, insufficient_dog_cnt_6 noise","insufficient_dog_cnt_12, score_project_rp",0.0
-claims_amt_max_3,claims,-0.00030185841023921967,0.00030185841023921967,source,,score_claims,-0.00030185841023921967
-txn_stock_023,transactions,0.0002865055575966835,0.0002865055575966835,source,,"score_transactions, txn_stock_023_w6, txn_stock_023_w3, txn_stock_023_w12",0.0002865055575966835
-bailiff_amt,claims,-0.00027130451053380966,0.00027130451053380966,source,,score_claims,-0.00027130451053380966
-txn_stock_003_w3,transactions,0.0002694702707231045,0.0002694702707231045,intermediate,"txn_stock_003, txn_stock_003_w3 noise",score_transactions,0.0
-plaintiff_cnt,claims,0.00025804340839385986,0.00025804340839385986,source,,score_claims,0.00025804340839385986
-txn_stock_008_w12,transactions,-0.00024582911282777786,0.00024582911282777786,intermediate,"txn_stock_008_w12 noise, txn_stock_008",score_transactions,0.0
-overdue_amt_sum_3,credit_history,0.0002443692646920681,0.0002443692646920681,intermediate,"overdue_amt_sum_3 noise, overdue_amt",score_credit_history,0.0
-txn_stock_011_w12,transactions,0.00023862207308411598,0.00023862207308411598,intermediate,"txn_stock_011, txn_stock_011_w12 noise",score_transactions,0.0
-env_aux_042,client_environment,-0.0002282862551510334,0.0002282862551510334,intermediate,"env_aux_042 noise, zone",score_client_environment,0.0
-env_aux_002,client_environment,0.0002282862551510334,0.0002282862551510334,intermediate,"env_aux_002 noise, zone",score_client_environment,0.0
-claims_amt_sum_6,claims,-0.00015844032168388367,0.00015844032168388367,source,,score_claims,-0.00015844032168388367
-txn_stock_021_w6,transactions,-3.369012847542763e-05,3.369012847542763e-05,intermediate,"txn_stock_021_w6 noise, txn_stock_021",score_transactions,0.0
-txn_stock_033,transactions,-1.0450603440403938e-05,1.0450603440403938e-05,source,,"score_transactions, txn_stock_033_w3, txn_stock_033_w12, txn_stock_033_w6",-1.0450603440403938e-05
-txn_stock_013_w12,transactions,0.0,0.0,intermediate,"txn_stock_013, txn_stock_013_w12 noise",score_transactions,0.0
-txn_stock_021_w12,transactions,0.0,0.0,intermediate,"txn_stock_021_w12 noise, txn_stock_021",score_transactions,0.0
-txn_stock_014_w6,transactions,0.0,0.0,intermediate,"txn_stock_014, txn_stock_014_w6 noise",score_transactions,0.0
-txn_stock_014_w3,transactions,0.0,0.0,intermediate,"txn_stock_014_w3 noise, txn_stock_014",score_transactions,0.0
-txn_stock_014_w12,transactions,0.0,0.0,intermediate,"txn_stock_014, txn_stock_014_w12 noise",score_transactions,0.0
-txn_stock_015_w3,transactions,0.0,0.0,intermediate,"txn_stock_015, txn_stock_015_w3 noise",score_transactions,0.0
-txn_stock_015_w6,transactions,0.0,0.0,intermediate,"txn_stock_015_w6 noise, txn_stock_015",score_transactions,0.0
+claims_amt_open,claims,-0.03357488289475441,0.03357488289475441,intermediate,"overdue_amt_sum_6, days_of_delay_sum_sum_6, worst_status, claims_amt_open noise, is_fzn_risk_segm","clm_aux_012, clm_aux_004, clm_aux_005, clm_aux_013, clm_aux_015, clm_aux_009",0.0
+days_of_delay_sum_sum_6,credit_history,-0.030193105340003967,0.030193105340003967,intermediate,"cnt_fact_oper, days_of_delay_sum_sum_6 noise","court_risk_flag, claims_amt_open, score_credit_history",0.0
+paidmoney_rel_ssud_zad_rub,transactions,-0.016204535961151123,0.016204535961151123,intermediate,"txn_stock_012, txn_stock_009, txn_stock_010, txn_stock_007, payment_out_stock, txn_stock_001",score_transactions,0.0
+stage_code_1_max_6,credit_history,0.013044662773609161,0.013044662773609161,intermediate,"stage_code_1, stage_code_1_max_6 noise",score_credit_history,0.0
+stage_code_1_max_12,credit_history,0.012328943237662315,0.012328943237662315,intermediate,"stage_code_1, stage_code_1_max_12 noise",score_credit_history,0.0
+txn_stock_026_w12,transactions,0.008774993009865284,0.008774993009865284,intermediate,"txn_stock_026_w12 noise, txn_stock_026",score_transactions,0.0
+clm_aux_016,claims,-0.008696358650922775,0.008696358650922775,intermediate,"claims_amt_open, clm_aux_016 noise",score_claims,0.0
+cash_gap_ratio,transactions,0.007822372019290924,0.007822372019290924,intermediate,"txn_stock_012, txn_stock_009, txn_stock_010, txn_stock_007, txn_stock_001, txn_stock_008",score_transactions,0.0
+overdue_amt_sum_12,credit_history,0.006221235729753971,0.006221235729753971,intermediate,"overdue_amt, overdue_amt_sum_12 noise",score_credit_history,0.0
+overdue_amt_sum_6,credit_history,-0.005712623707950115,0.005712623707950115,intermediate,"overdue_amt, overdue_amt_sum_6 noise","claims_amt_open, court_risk_flag, score_credit_history",0.0
+stage_code_1,credit_history,0.004765924997627735,0.004765924997627735,source,,"stage_code_1_max_3, stage_code_1_cnt_12, stage_code_1_sum_3, score_credit_history, stage_code_1_sum_6, stage_code_1_cnt_3",0.03560561686754227
+cnt_fact_oper,credit_history,-0.004636871628463268,0.004636871628463268,source,,"days_of_delay_sum_sum_6, score_credit_history",-0.03379964455962181
+txn_stock_021_w6,transactions,0.004560898523777723,0.004560898523777723,intermediate,"txn_stock_021, txn_stock_021_w6 noise",score_transactions,0.0
+stage_code_1_sum_6,credit_history,0.004265657626092434,0.004265657626092434,intermediate,"stage_code_1, stage_code_1_sum_6 noise",score_credit_history,0.0
+txn_stock_008,transactions,0.004066413268446922,0.004066413268446922,source,,"txn_stock_008_w6, paidmoney_rel_ssud_zad_rub, payment_coverage_ratio, txn_stock_008_w12, txn_stock_008_w3, score_transactions",0.005938739515841007
+txn_stock_008_w12,transactions,-0.0036945652682334185,0.0036945652682334185,intermediate,"txn_stock_008_w12 noise, txn_stock_008",score_transactions,0.0
+txn_stock_030_w6,transactions,-0.003623755183070898,0.003623755183070898,intermediate,"txn_stock_030, txn_stock_030_w6 noise",score_transactions,0.0
+txn_stock_010_w12,transactions,-0.003310871310532093,0.003310871310532093,intermediate,"txn_stock_010, txn_stock_010_w12 noise",score_transactions,0.0
+clm_aux_009,claims,-0.002949789399281144,0.002949789399281144,intermediate,"claims_amt_open, clm_aux_009 noise",score_claims,0.0
+claims_amt_cnt_3,claims,-0.0027234312146902084,0.0027234312146902084,source,,score_claims,-0.0027234312146902084
+txn_stock_020_w12,transactions,-0.002599867060780525,0.002599867060780525,intermediate,"txn_stock_020, txn_stock_020_w12 noise",score_transactions,0.0
+txn_stock_013_w3,transactions,-0.0025557857006788254,0.0025557857006788254,intermediate,"txn_stock_013_w3 noise, txn_stock_013",score_transactions,0.0
+days_of_delay_max_3,credit_history,0.002323613502085209,0.002323613502085209,intermediate,"days_of_delay_max_3 noise, days_of_delay",score_credit_history,0.0
+fin_aux_036,finance,-0.0022997185587882996,0.0022997185587882996,intermediate,"revenue, fin_aux_036 noise",score_finance,0.0
+txn_stock_029_w12,transactions,0.002272646874189377,0.002272646874189377,intermediate,"txn_stock_029, txn_stock_029_w12 noise",score_transactions,0.0
+clm_aux_004,claims,0.0022423211485147476,0.0022423211485147476,intermediate,"claims_amt_open, clm_aux_004 noise",score_claims,0.0
+txn_stock_023,transactions,0.0022302609868347645,0.0022302609868347645,source,,"txn_stock_023_w3, txn_stock_023_w12, txn_stock_023_w6, score_transactions",0.0022302609868347645
+claims_amt_sum_3,claims,0.002153126522898674,0.002153126522898674,source,,score_claims,0.002153126522898674
+claims_amt_max_12,claims,0.002046063542366028,0.002046063542366028,source,,score_claims,0.002046063542366028
+ebitda_sum_12,finance,0.0020311474800109863,0.0020311474800109863,intermediate,"ebitda, ebitda_sum_12 noise",score_finance,0.0
+ebitda_sum_6,finance,-0.0020311474800109863,0.0020311474800109863,intermediate,"ebitda, ebitda_sum_6 noise",score_finance,0.0
+txn_stock_039,transactions,0.0019701600540429354,0.0019701600540429354,source,,"score_transactions, txn_stock_039_w3, txn_stock_039_w12, txn_stock_039_w6",0.0019701600540429354
+clm_aux_002,claims,-0.001957973465323448,0.001957973465323448,intermediate,"clm_aux_002 noise, claims_amt_open",score_claims,0.0
+clm_aux_007,claims,0.0018136482685804367,0.0018136482685804367,intermediate,"claims_amt_open, clm_aux_007 noise",score_claims,0.0
+overdue_cnt_max_3,credit_history,-0.001811969093978405,0.001811969093978405,intermediate,"overdue_cnt_max_3 noise, overdue_cnt",score_credit_history,0.0
+txn_stock_031_w3,transactions,0.0017734016291797161,0.0017734016291797161,intermediate,"txn_stock_031, txn_stock_031_w3 noise",score_transactions,0.0
+txn_stock_017_w12,transactions,-0.0017602159641683102,0.0017602159641683102,intermediate,"txn_stock_017, txn_stock_017_w12 noise",score_transactions,0.0
+court_risk_flag,claims,0.001746374648064375,0.001746374648064375,intermediate,"overdue_amt_sum_6, days_of_delay_sum_sum_6, worst_status, court_risk_flag noise",score_claims,0.0
+fin_aux_004,finance,-0.001724332571029663,0.001724332571029663,intermediate,"revenue, fin_aux_004 noise",score_finance,0.0
+net_profit,finance,0.001724332571029663,0.001724332571029663,source,,score_finance,0.001724332571029663
+restr_max_max_6,credit_history,0.001709221862256527,0.001709221862256527,intermediate,"restr_max, restr_max_max_6 noise",score_credit_history,0.0
+transfer_in_stock,transactions,-0.0017076535150408745,0.0017076535150408745,source,,score_transactions,-0.0017076535150408745
+clm_aux_014,claims,0.0016163308173418045,0.0016163308173418045,intermediate,"claims_amt_open, clm_aux_014 noise",score_claims,0.0
+claims_cnt_sum_12,claims,-0.0015008356422185898,0.0015008356422185898,source,,score_claims,-0.0015008356422185898
+bailiff_amt,claims,0.0014618439599871635,0.0014618439599871635,source,,score_claims,0.0014618439599871635
+txn_stock_003_w3,transactions,0.0013310620561242104,0.0013310620561242104,intermediate,"txn_stock_003_w3 noise, txn_stock_003",score_transactions,0.0
+cash,finance,-0.0012599127367138863,0.0012599127367138863,source,,"cash_avg_6, fund_gap, cash_avg_3, cash_sum_12, cash_avg_12, escrow_fact_dev_plan",-0.000534791499376297
+stage_code_1_max_3,credit_history,0.0010934378951787949,0.0010934378951787949,intermediate,"stage_code_1, stage_code_1_max_3 noise",score_credit_history,0.0
+stage_code_1_sum_12,credit_history,0.0010007508099079132,0.0010007508099079132,intermediate,"stage_code_1, stage_code_1_sum_12 noise",score_credit_history,0.0
+txn_stock_017,transactions,-0.0009939586743712425,0.0009939586743712425,source,,"txn_stock_017_w12, txn_stock_017_w3, txn_stock_017_w6, score_transactions",-0.0009939586743712425
+inquiry_cnt_6,credit_history,0.0008980212733149529,0.0008980212733149529,intermediate,"inquiry_cnt_6 noise, inquiry",score_credit_history,0.0
+rp_delay_days,project_rp,-0.0008789845742285252,0.0008789845742285252,source,,score_project_rp,-0.0008789845742285252
+claims_amt_max_6,claims,-0.0008574435487389565,0.0008574435487389565,source,,score_claims,-0.0008574435487389565
+txn_stock_033,transactions,0.0008483417332172394,0.0008483417332172394,source,,"txn_stock_033_w12, txn_stock_033_w3, txn_stock_033_w6, score_transactions",0.0008483417332172394
+txn_stock_020_w3,transactions,-0.0007392833940684795,0.0007392833940684795,intermediate,"txn_stock_020_w3 noise, txn_stock_020",score_transactions,0.0
+fund_gap,project_rp,0.0007358882576227188,0.0007358882576227188,intermediate,"cash, prvsn_rate_1, revenue, ebitda_margin, fund_gap noise, debt",score_project_rp,0.0
+clm_aux_017,claims,0.0007027033716440201,0.0007027033716440201,intermediate,"claims_amt_open, clm_aux_017 noise",score_claims,0.0
+txn_stock_011_w12,transactions,0.0006910781376063824,0.0006910781376063824,intermediate,"txn_stock_011_w12 noise, txn_stock_011",score_transactions,0.0
+txn_stock_015,transactions,-0.000688155647367239,0.000688155647367239,source,,"txn_stock_015_w12, txn_stock_015_w6, score_transactions, txn_stock_015_w3",-0.000688155647367239
+insufficient_dog_cnt_6,project_rp,0.0006363140419125557,0.0006363140419125557,intermediate,"insufficient_dog_cnt_3, insufficient_dog_cnt_6 noise","insufficient_dog_cnt_12, score_project_rp",0.0
+plaintiff_cnt,claims,-0.0006094416603446007,0.0006094416603446007,source,,score_claims,-0.0006094416603446007
+ar_avg_3,finance,0.0005753859877586365,0.0005753859877586365,intermediate,"ar, ar_avg_3 noise",score_finance,0.0
+ebitda_avg_6,finance,0.0005753859877586365,0.0005753859877586365,intermediate,"ebitda, ebitda_avg_6 noise",score_finance,0.0
+txn_stock_038_w3,transactions,-0.0005675326101481915,0.0005675326101481915,intermediate,"txn_stock_038_w3 noise, txn_stock_038",score_transactions,0.0
+cash_sum_3,finance,0.0005347663536667824,0.0005347663536667824,intermediate,"cash, cash_sum_3 noise",score_finance,0.0
+claims_won_share,claims,0.0005290592089295387,0.0005290592089295387,source,,score_claims,0.0005290592089295387
+worst_status,credit_history,-0.0004975711926817894,0.0004975711926817894,intermediate,"worst_status noise, is_fzn_risk_segm","court_risk_flag, claims_amt_open, score_credit_history",0.0
+env_aux_014,client_environment,0.0004872819408774376,0.0004872819408774376,intermediate,"env_aux_014 noise, zone",score_client_environment,0.0
+clm_aux_006,claims,-0.00044646114110946655,0.00044646114110946655,intermediate,"claims_amt_open, clm_aux_006 noise",score_claims,0.0
+payroll_stock,transactions,0.0004450967535376549,0.0004450967535376549,source,,score_transactions,0.0004450967535376549
+env_aux_027,client_environment,-0.0004390021786093712,0.0004390021786093712,intermediate,"env_aux_027 noise, zone",score_client_environment,0.0
+claims_amt_sum_6,claims,-0.0004141535609960556,0.0004141535609960556,source,,score_claims,-0.0004141535609960556
+escrow_fact_dev_plan,project_rp,0.00041395495645701885,0.00041395495645701885,intermediate,"escrow_fact_dev_plan noise, cash, prvsn_rate_1, revenue, ebitda_margin, debt","escrow_cover_ratio, score_project_rp",0.0
+txn_stock_001_w6,transactions,-0.00038773007690906525,0.00038773007690906525,intermediate,"txn_stock_001, txn_stock_001_w6 noise",score_transactions,0.0
+txn_stock_034_w12,transactions,-0.00037045450881123543,0.00037045450881123543,intermediate,"txn_stock_034_w12 noise, txn_stock_034",score_transactions,0.0
+claim_age_max,claims,-0.0003563356585800648,0.0003563356585800648,source,,score_claims,-0.0003563356585800648
+clm_aux_013,claims,-0.00034797750413417816,0.00034797750413417816,intermediate,"claims_amt_open, clm_aux_013 noise",score_claims,0.0
+escrow_cover_ratio,project_rp,-0.00033802492544054985,0.00033802492544054985,intermediate,"escrow_fact_dev_plan, escrow_cover_ratio noise",score_project_rp,0.0
+sales_pace,project_rp,0.0002823672257363796,0.0002823672257363796,source,,score_project_rp,0.0002823672257363796
+env_aux_032,client_environment,-0.0002445490099489689,0.0002445490099489689,intermediate,"env_aux_032 noise, zone",score_client_environment,0.0
+construction_stage,project_rp,0.0001381714828312397,0.0001381714828312397,source,,score_project_rp,0.0001381714828312397
+txn_stock_019_w12,transactions,0.0001288936473429203,0.0001288936473429203,intermediate,"txn_stock_019_w12 noise, txn_stock_019",score_transactions,0.0
+txn_stock_008_w3,transactions,0.00012019090354442596,0.00012019090354442596,intermediate,"txn_stock_008, txn_stock_008_w3 noise",score_transactions,0.0
+txn_stock_035_w6,transactions,0.00010974705219268799,0.00010974705219268799,intermediate,"txn_stock_035, txn_stock_035_w6 noise",score_transactions,0.0
+overdue_amt_sum_3,credit_history,-5.842186510562897e-05,5.842186510562897e-05,intermediate,"overdue_amt, overdue_amt_sum_3 noise",score_credit_history,0.0
+insufficient_dog_cnt_12,project_rp,3.1264498829841614e-05,3.1264498829841614e-05,intermediate,"insufficient_dog_cnt_6, insufficient_dog_cnt_12 noise",score_project_rp,0.0
+txn_stock_016_w12,transactions,0.0,0.0,intermediate,"txn_stock_016_w12 noise, txn_stock_016",score_transactions,0.0
+txn_stock_032,transactions,0.0,0.0,source,,"txn_stock_032_w12, txn_stock_032_w3, txn_stock_032_w6, score_transactions",0.0
+txn_stock_034,transactions,0.0,0.0,source,,"txn_stock_034_w12, txn_stock_034_w6, txn_stock_034_w3, score_transactions",0.00040352484211325645
+txn_stock_016_w6,transactions,0.0,0.0,intermediate,"txn_stock_016_w6 noise, txn_stock_016",score_transactions,0.0
+txn_stock_035,transactions,0.0,0.0,source,,"txn_stock_035_w6, txn_stock_035_w12, txn_stock_035_w3, score_transactions",0.0012705158442258835
 txn_stock_015_w12,transactions,0.0,0.0,intermediate,"txn_stock_015, txn_stock_015_w12 noise",score_transactions,0.0
+txn_stock_022_w6,transactions,0.0,0.0,intermediate,"txn_stock_022_w6 noise, txn_stock_022",score_transactions,0.0
+txn_stock_022_w12,transactions,0.0,0.0,intermediate,"txn_stock_022_w12 noise, txn_stock_022",score_transactions,0.0
+txn_stock_025,transactions,0.0,0.0,source,,"txn_stock_025_w3, txn_stock_025_w12, score_transactions, txn_stock_025_w6",0.0
+txn_stock_022_w3,transactions,0.0,0.0,intermediate,"txn_stock_022_w3 noise, txn_stock_022",score_transactions,0.0
+txn_stock_021_w12,transactions,0.0,0.0,intermediate,"txn_stock_021, txn_stock_021_w12 noise",score_transactions,0.0
+txn_stock_026,transactions,0.0,0.0,source,,"txn_stock_026_w3, txn_stock_026_w6, score_transactions, txn_stock_026_w12",-0.001368020661175251
+txn_stock_027,transactions,0.0,0.0,source,,"score_transactions, txn_stock_027_w6, txn_stock_027_w12, txn_stock_027_w3",0.0
+txn_stock_028,transactions,0.0,0.0,source,,"txn_stock_028_w6, txn_stock_028_w12, score_transactions, txn_stock_028_w3",0.0
+txn_stock_021_w3,transactions,0.0,0.0,intermediate,"txn_stock_021, txn_stock_021_w3 noise",score_transactions,0.0
 txn_stock_016_w3,transactions,0.0,0.0,intermediate,"txn_stock_016, txn_stock_016_w3 noise",score_transactions,0.0
-txn_stock_021_w3,transactions,0.0,0.0,intermediate,"txn_stock_021_w3 noise, txn_stock_021",score_transactions,0.0
-txn_stock_020_w6,transactions,0.0,0.0,intermediate,"txn_stock_020_w6 noise, txn_stock_020",score_transactions,0.0
-txn_stock_016_w6,transactions,0.0,0.0,intermediate,"txn_stock_016, txn_stock_016_w6 noise",score_transactions,0.0
-txn_stock_016_w12,transactions,0.0,0.0,intermediate,"txn_stock_016, txn_stock_016_w12 noise",score_transactions,0.0
-txn_stock_017_w6,transactions,0.0,0.0,intermediate,"txn_stock_017, txn_stock_017_w6 noise",score_transactions,0.0
-txn_stock_019_w6,transactions,0.0,0.0,intermediate,"txn_stock_019, txn_stock_019_w6 noise",score_transactions,0.0
-txn_stock_013_w6,transactions,0.0,0.0,intermediate,"txn_stock_013, txn_stock_013_w6 noise",score_transactions,0.0
-txn_stock_018_w3,transactions,0.0,0.0,intermediate,"txn_stock_018, txn_stock_018_w3 noise",score_transactions,0.0
-txn_stock_018_w6,transactions,0.0,0.0,intermediate,"txn_stock_018, txn_stock_018_w6 noise",score_transactions,0.0
+txn_stock_020_w6,transactions,0.0,0.0,intermediate,"txn_stock_020, txn_stock_020_w6 noise",score_transactions,0.0
+txn_stock_019_w6,transactions,0.0,0.0,intermediate,"txn_stock_019_w6 noise, txn_stock_019",score_transactions,0.0
+txn_stock_030,transactions,0.0,0.0,source,,"txn_stock_030_w6, txn_stock_030_w3, txn_stock_030_w12, score_transactions",-0.003623755183070898
+txn_stock_031,transactions,0.0,0.0,source,,"txn_stock_031_w6, txn_stock_031_w3, score_transactions, txn_stock_031_w12",0.0025202366523444653
 txn_stock_019_w3,transactions,0.0,0.0,intermediate,"txn_stock_019_w3 noise, txn_stock_019",score_transactions,0.0
-txn_stock_018_w12,transactions,0.0,0.0,intermediate,"txn_stock_018, txn_stock_018_w12 noise",score_transactions,0.0
-txn_stock_017_w3,transactions,0.0,0.0,intermediate,"txn_stock_017_w3 noise, txn_stock_017",score_transactions,0.0
+txn_stock_018_w12,transactions,0.0,0.0,intermediate,"txn_stock_018_w12 noise, txn_stock_018",score_transactions,0.0
+txn_stock_018_w6,transactions,0.0,0.0,intermediate,"txn_stock_018, txn_stock_018_w6 noise",score_transactions,0.0
+txn_stock_018_w3,transactions,0.0,0.0,intermediate,"txn_stock_018, txn_stock_018_w3 noise",score_transactions,0.0
+txn_stock_017_w6,transactions,0.0,0.0,intermediate,"txn_stock_017, txn_stock_017_w6 noise",score_transactions,0.0
+txn_stock_017_w3,transactions,0.0,0.0,intermediate,"txn_stock_017, txn_stock_017_w3 noise",score_transactions,0.0
+txn_stock_029,transactions,0.0,0.0,source,,"txn_stock_029_w12, txn_stock_029_w3, score_transactions, txn_stock_029_w6",0.002272646874189377
+txn_stock_005_w6,transactions,0.0,0.0,intermediate,"txn_stock_005_w6 noise, txn_stock_005",score_transactions,0.0
+txn_stock_005_w3,transactions,0.0,0.0,intermediate,"txn_stock_005_w3 noise, txn_stock_005",score_transactions,0.0
+txn_stock_004_w12,transactions,0.0,0.0,intermediate,"txn_stock_004_w12 noise, txn_stock_004",score_transactions,0.0
+txn_stock_040,transactions,0.0,0.0,source,,"txn_stock_040_w6, score_transactions, txn_stock_040_w12, txn_stock_040_w3",0.0
+txn_stock_004_w6,transactions,0.0,0.0,intermediate,"txn_stock_004_w6 noise, txn_stock_004",score_transactions,0.0
+txn_stock_004_w3,transactions,0.0,0.0,intermediate,"txn_stock_004_w3 noise, txn_stock_004",score_transactions,0.0
+txn_stock_003_w12,transactions,0.0,0.0,intermediate,"txn_stock_003, txn_stock_003_w12 noise",score_transactions,0.0
+txn_stock_003_w6,transactions,0.0,0.0,intermediate,"txn_stock_003_w6 noise, txn_stock_003",score_transactions,0.0
+txn_stock_002_w12,transactions,0.0,0.0,intermediate,"txn_stock_002_w12 noise, txn_stock_002",score_transactions,0.0
+txn_stock_002_w6,transactions,0.0,0.0,intermediate,"txn_stock_002_w6 noise, txn_stock_002",score_transactions,0.0
+txn_stock_002_w3,transactions,0.0,0.0,intermediate,"txn_stock_002_w3 noise, txn_stock_002",score_transactions,0.0
+txn_stock_001_w12,transactions,0.0,0.0,intermediate,"txn_stock_001, txn_stock_001_w12 noise",score_transactions,0.0
+txn_stock_012_w6,transactions,0.0,0.0,intermediate,"txn_stock_012, txn_stock_012_w6 noise",score_transactions,0.0
 transfer_out_stock,transactions,0.0,0.0,source,,score_transactions,0.0
 tax_pay_stock,transactions,0.0,0.0,source,,score_transactions,0.0
 cash_out_stock,transactions,0.0,0.0,source,,score_transactions,0.0
 cash_in_stock,transactions,0.0,0.0,source,,score_transactions,0.0
-payment_out_stock,transactions,0.0,0.0,source,,"score_transactions, paidmoney_rel_ssud_zad_rub",-0.002678454853594303
-payment_in_stock,transactions,0.0,0.0,source,,"score_transactions, txn_aux_002, txn_aux_001, paidmoney_rel_ssud_zad_rub",0.007998060435056686
+payment_out_stock,transactions,0.0,0.0,source,,"score_transactions, paidmoney_rel_ssud_zad_rub",-0.0057668667286634445
+payment_in_stock,transactions,0.0,0.0,source,,"paidmoney_rel_ssud_zad_rub, txn_aux_001, txn_aux_002, score_transactions",0.0019724471494555473
 txn_stock_046,transactions,0.0,0.0,source,,score_transactions,0.0
 txn_stock_045,transactions,0.0,0.0,source,,score_transactions,0.0
 txn_stock_044,transactions,0.0,0.0,source,,score_transactions,0.0
 txn_stock_043,transactions,0.0,0.0,source,,score_transactions,0.0
 txn_stock_042,transactions,0.0,0.0,source,,score_transactions,0.0
 txn_stock_041,transactions,0.0,0.0,source,,score_transactions,0.0
-txn_stock_040,transactions,0.0,0.0,source,,"txn_stock_040_w6, txn_stock_040_w3, txn_stock_040_w12, score_transactions",0.0
-txn_stock_022_w3,transactions,0.0,0.0,intermediate,"txn_stock_022_w3 noise, txn_stock_022",score_transactions,0.0
-txn_stock_037,transactions,0.0,0.0,source,,"txn_stock_037_w3, txn_stock_037_w12, score_transactions, txn_stock_037_w6",0.0
-txn_stock_036,transactions,0.0,0.0,source,,"txn_stock_036_w3, score_transactions, txn_stock_036_w12, txn_stock_036_w6",0.0
-txn_stock_035,transactions,0.0,0.0,source,,"txn_stock_035_w12, score_transactions, txn_stock_035_w3, txn_stock_035_w6",0.0
-txn_stock_034,transactions,0.0,0.0,source,,"txn_stock_034_w6, txn_stock_034_w12, score_transactions, txn_stock_034_w3",0.0011607687920331955
-txn_stock_032,transactions,0.0,0.0,source,,"txn_stock_032_w12, txn_stock_032_w3, txn_stock_032_w6, score_transactions",0.0
-txn_stock_031,transactions,0.0,0.0,source,,"txn_stock_031_w12, txn_stock_031_w3, txn_stock_031_w6, score_transactions",-0.0011607687920331955
-txn_stock_030,transactions,0.0,0.0,source,,"txn_stock_030_w12, txn_stock_030_w6, txn_stock_030_w3, score_transactions",-0.0010550334118306637
-txn_stock_029,transactions,0.0,0.0,source,,"txn_stock_029_w3, score_transactions, txn_stock_029_w6, txn_stock_029_w12",0.0013042232021689415
-txn_stock_028,transactions,0.0,0.0,source,,"score_transactions, txn_stock_028_w3, txn_stock_028_w6, txn_stock_028_w12",0.0
-txn_stock_027,transactions,0.0,0.0,source,,"txn_stock_027_w3, score_transactions, txn_stock_027_w12, txn_stock_027_w6",0.0
-txn_stock_026,transactions,0.0,0.0,source,,"txn_stock_026_w3, txn_stock_026_w12, score_transactions, txn_stock_026_w6",-0.0014689220115542412
-txn_stock_025,transactions,0.0,0.0,source,,"txn_stock_025_w12, score_transactions, txn_stock_025_w6, txn_stock_025_w3",0.0
-txn_stock_024,transactions,0.0,0.0,source,,"score_transactions, txn_stock_024_w6, txn_stock_024_w3, txn_stock_024_w12",0.0
-txn_stock_022,transactions,0.0,0.0,source,,"txn_stock_022_w3, txn_stock_022_w6, txn_stock_022_w12, score_transactions",0.0
-txn_stock_038,transactions,0.0,0.0,source,,"txn_stock_038_w12, score_transactions, txn_stock_038_w3, txn_stock_038_w6",0.0004993760958313942
-txn_stock_012_w12,transactions,0.0,0.0,intermediate,"txn_stock_012_w12 noise, txn_stock_012",score_transactions,0.0
-txn_stock_012_w6,transactions,0.0,0.0,intermediate,"txn_stock_012, txn_stock_012_w6 noise",score_transactions,0.0
-txn_stock_012_w3,transactions,0.0,0.0,intermediate,"txn_stock_012_w3 noise, txn_stock_012",score_transactions,0.0
-txn_stock_011_w6,transactions,0.0,0.0,intermediate,"txn_stock_011, txn_stock_011_w6 noise",score_transactions,0.0
-txn_stock_011_w3,transactions,0.0,0.0,intermediate,"txn_stock_011, txn_stock_011_w3 noise",score_transactions,0.0
+txn_stock_001_w3,transactions,0.0,0.0,intermediate,"txn_stock_001_w3 noise, txn_stock_001",score_transactions,0.0
+txn_stock_015_w6,transactions,0.0,0.0,intermediate,"txn_stock_015_w6 noise, txn_stock_015",score_transactions,0.0
+txn_stock_015_w3,transactions,0.0,0.0,intermediate,"txn_stock_015_w3 noise, txn_stock_015",score_transactions,0.0
+txn_stock_014_w12,transactions,0.0,0.0,intermediate,"txn_stock_014, txn_stock_014_w12 noise",score_transactions,0.0
+txn_stock_014_w6,transactions,0.0,0.0,intermediate,"txn_stock_014_w6 noise, txn_stock_014",score_transactions,0.0
+txn_stock_036,transactions,0.0,0.0,source,,"txn_stock_036_w12, score_transactions, txn_stock_036_w6, txn_stock_036_w3",0.0
+txn_stock_037,transactions,0.0,0.0,source,,"txn_stock_037_w12, txn_stock_037_w3, score_transactions, txn_stock_037_w6",0.0
+txn_stock_014_w3,transactions,0.0,0.0,intermediate,"txn_stock_014, txn_stock_014_w3 noise",score_transactions,0.0
+txn_stock_013_w12,transactions,0.0,0.0,intermediate,"txn_stock_013, txn_stock_013_w12 noise",score_transactions,0.0
+txn_stock_013_w6,transactions,0.0,0.0,intermediate,"txn_stock_013, txn_stock_013_w6 noise",score_transactions,0.0
+txn_stock_038,transactions,0.0,0.0,source,,"txn_stock_038_w12, score_transactions, txn_stock_038_w6, txn_stock_038_w3",-0.0005675326101481915
+txn_stock_012_w12,transactions,0.0,0.0,intermediate,"txn_stock_012, txn_stock_012_w12 noise",score_transactions,0.0
+txn_stock_012_w3,transactions,0.0,0.0,intermediate,"txn_stock_012, txn_stock_012_w3 noise",score_transactions,0.0
+txn_stock_005_w12,transactions,0.0,0.0,intermediate,"txn_stock_005_w12 noise, txn_stock_005",score_transactions,0.0
+txn_stock_011_w3,transactions,0.0,0.0,intermediate,"txn_stock_011_w3 noise, txn_stock_011",score_transactions,0.0
 txn_stock_010_w6,transactions,0.0,0.0,intermediate,"txn_stock_010, txn_stock_010_w6 noise",score_transactions,0.0
 txn_stock_010_w3,transactions,0.0,0.0,intermediate,"txn_stock_010_w3 noise, txn_stock_010",score_transactions,0.0
-txn_stock_009_w12,transactions,0.0,0.0,intermediate,"txn_stock_009_w12 noise, txn_stock_009",score_transactions,0.0
-txn_stock_009_w6,transactions,0.0,0.0,intermediate,"txn_stock_009_w6 noise, txn_stock_009",score_transactions,0.0
+txn_stock_009_w12,transactions,0.0,0.0,intermediate,"txn_stock_009, txn_stock_009_w12 noise",score_transactions,0.0
+txn_stock_009_w6,transactions,0.0,0.0,intermediate,"txn_stock_009, txn_stock_009_w6 noise",score_transactions,0.0
 txn_stock_009_w3,transactions,0.0,0.0,intermediate,"txn_stock_009_w3 noise, txn_stock_009",score_transactions,0.0
-txn_stock_007_w12,transactions,0.0,0.0,intermediate,"txn_stock_007, txn_stock_007_w12 noise",score_transactions,0.0
+txn_stock_008_w6,transactions,0.0,0.0,intermediate,"txn_stock_008_w6 noise, txn_stock_008",score_transactions,0.0
+txn_stock_007_w12,transactions,0.0,0.0,intermediate,"txn_stock_007_w12 noise, txn_stock_007",score_transactions,0.0
 txn_stock_007_w6,transactions,0.0,0.0,intermediate,"txn_stock_007, txn_stock_007_w6 noise",score_transactions,0.0
-txn_stock_007_w3,transactions,0.0,0.0,intermediate,"txn_stock_007, txn_stock_007_w3 noise",score_transactions,0.0
-txn_stock_001_w3,transactions,0.0,0.0,intermediate,"txn_stock_001_w3 noise, txn_stock_001",score_transactions,0.0
-txn_stock_006_w6,transactions,0.0,0.0,intermediate,"txn_stock_006_w6 noise, txn_stock_006",score_transactions,0.0
-txn_stock_006_w3,transactions,0.0,0.0,intermediate,"txn_stock_006, txn_stock_006_w3 noise",score_transactions,0.0
-txn_stock_005_w12,transactions,0.0,0.0,intermediate,"txn_stock_005_w12 noise, txn_stock_005",score_transactions,0.0
-txn_stock_005_w6,transactions,0.0,0.0,intermediate,"txn_stock_005, txn_stock_005_w6 noise",score_transactions,0.0
-txn_stock_005_w3,transactions,0.0,0.0,intermediate,"txn_stock_005_w3 noise, txn_stock_005",score_transactions,0.0
-txn_stock_004_w12,transactions,0.0,0.0,intermediate,"txn_stock_004_w12 noise, txn_stock_004",score_transactions,0.0
-txn_stock_004_w6,transactions,0.0,0.0,intermediate,"txn_stock_004_w6 noise, txn_stock_004",score_transactions,0.0
-txn_stock_004_w3,transactions,0.0,0.0,intermediate,"txn_stock_004_w3 noise, txn_stock_004",score_transactions,0.0
-txn_stock_003_w12,transactions,0.0,0.0,intermediate,"txn_stock_003_w12 noise, txn_stock_003",score_transactions,0.0
-txn_stock_003_w6,transactions,0.0,0.0,intermediate,"txn_stock_003_w6 noise, txn_stock_003",score_transactions,0.0
-txn_stock_002_w12,transactions,0.0,0.0,intermediate,"txn_stock_002_w12 noise, txn_stock_002",score_transactions,0.0
-txn_stock_002_w6,transactions,0.0,0.0,intermediate,"txn_stock_002_w6 noise, txn_stock_002",score_transactions,0.0
-txn_stock_002_w3,transactions,0.0,0.0,intermediate,"txn_stock_002, txn_stock_002_w3 noise",score_transactions,0.0
-txn_stock_001_w12,transactions,0.0,0.0,intermediate,"txn_stock_001, txn_stock_001_w12 noise",score_transactions,0.0
+txn_stock_007_w3,transactions,0.0,0.0,intermediate,"txn_stock_007_w3 noise, txn_stock_007",score_transactions,0.0
 txn_stock_006_w12,transactions,0.0,0.0,intermediate,"txn_stock_006, txn_stock_006_w12 noise",score_transactions,0.0
+txn_stock_006_w6,transactions,0.0,0.0,intermediate,"txn_stock_006_w6 noise, txn_stock_006",score_transactions,0.0
+txn_stock_006_w3,transactions,0.0,0.0,intermediate,"txn_stock_006_w3 noise, txn_stock_006",score_transactions,0.0
+txn_stock_011_w6,transactions,0.0,0.0,intermediate,"txn_stock_011, txn_stock_011_w6 noise",score_transactions,0.0
 unsold_share,project_rp,0.0,0.0,source,,score_project_rp,0.0
-insufficient_dog_cnt_3,project_rp,0.0,0.0,source,,"insufficient_dog_cnt_6, score_project_rp",0.00014470145106315613
-is_fzn_risk_segm,client_environment,0.0,0.0,source,,"prvsn_rate_1, worst_status, score_client_environment, score_claims, score_finance, claims_amt_open",0.0
-env_aux_048,client_environment,0.0,0.0,intermediate,"env_aux_048 noise, zone",score_client_environment,0.0
+insufficient_dog_cnt_3,project_rp,0.0,0.0,source,,"insufficient_dog_cnt_6, score_project_rp",0.0
+is_fzn_risk_segm,client_environment,0.0,0.0,source,,"score_finance, score_credit_history, affiliated_npl_cnt, npl_hist_flag, prvsn_rate_1, cash_gap_ratio",0.0
+env_aux_048,client_environment,0.0,0.0,intermediate,"zone, env_aux_048 noise",score_client_environment,0.0
 env_aux_047,client_environment,0.0,0.0,intermediate,"env_aux_047 noise, zone",score_client_environment,0.0
-env_aux_046,client_environment,0.0,0.0,intermediate,"zone, env_aux_046 noise",score_client_environment,0.0
-env_aux_045,client_environment,0.0,0.0,intermediate,"env_aux_045 noise, zone",score_client_environment,0.0
-env_aux_044,client_environment,0.0,0.0,intermediate,"env_aux_044 noise, zone",score_client_environment,0.0
-env_aux_043,client_environment,0.0,0.0,intermediate,"zone, env_aux_043 noise",score_client_environment,0.0
+env_aux_046,client_environment,0.0,0.0,intermediate,"env_aux_046 noise, zone",score_client_environment,0.0
+env_aux_045,client_environment,0.0,0.0,intermediate,"zone, env_aux_045 noise",score_client_environment,0.0
+env_aux_044,client_environment,0.0,0.0,intermediate,"zone, env_aux_044 noise",score_client_environment,0.0
+env_aux_043,client_environment,0.0,0.0,intermediate,"env_aux_043 noise, zone",score_client_environment,0.0
+env_aux_042,client_environment,0.0,0.0,intermediate,"zone, env_aux_042 noise",score_client_environment,0.0
 env_aux_041,client_environment,0.0,0.0,intermediate,"zone, env_aux_041 noise",score_client_environment,0.0
 env_aux_040,client_environment,0.0,0.0,intermediate,"zone, env_aux_040 noise",score_client_environment,0.0
 env_aux_039,client_environment,0.0,0.0,intermediate,"zone, env_aux_039 noise",score_client_environment,0.0
-env_aux_038,client_environment,0.0,0.0,intermediate,"env_aux_038 noise, zone",score_client_environment,0.0
-txn_stock_026_w6,transactions,0.0,0.0,intermediate,"txn_stock_026_w6 noise, txn_stock_026",score_transactions,0.0
+txn_stock_024,transactions,0.0,0.0,source,,"txn_stock_024_w6, score_transactions, txn_stock_024_w12, txn_stock_024_w3",0.0
+inventory,finance,0.0,0.0,source,,score_finance,0.0
 env_aux_036,client_environment,0.0,0.0,intermediate,"env_aux_036 noise, zone",score_client_environment,0.0
-env_aux_035,client_environment,0.0,0.0,intermediate,"env_aux_035 noise, zone",score_client_environment,0.0
+env_aux_035,client_environment,0.0,0.0,intermediate,"zone, env_aux_035 noise",score_client_environment,0.0
 env_aux_034,client_environment,0.0,0.0,intermediate,"env_aux_034 noise, zone",score_client_environment,0.0
-env_aux_033,client_environment,0.0,0.0,intermediate,"zone, env_aux_033 noise",score_client_environment,0.0
-env_aux_032,client_environment,0.0,0.0,intermediate,"env_aux_032 noise, zone",score_client_environment,0.0
-env_aux_031,client_environment,0.0,0.0,intermediate,"env_aux_031 noise, zone",score_client_environment,0.0
+env_aux_033,client_environment,0.0,0.0,intermediate,"env_aux_033 noise, zone",score_client_environment,0.0
+env_aux_031,client_environment,0.0,0.0,intermediate,"zone, env_aux_031 noise",score_client_environment,0.0
 env_aux_030,client_environment,0.0,0.0,intermediate,"env_aux_030 noise, zone",score_client_environment,0.0
 employee_cnt,client_environment,0.0,0.0,source,,score_client_environment,0.0
 tax_arrears_flag,client_environment,0.0,0.0,source,,score_client_environment,0.0
@@ -188,324 +192,320 @@ mass_addr_flag,client_environment,0.0,0.0,source,,score_client_environment,0.0
 owner_change_flag,client_environment,0.0,0.0,source,,score_client_environment,0.0
 group_debt,client_environment,0.0,0.0,source,,score_client_environment,0.0
 group_revenue,client_environment,0.0,0.0,source,,score_client_environment,0.0
-inventory,finance,0.0,0.0,source,,score_finance,0.0
+env_aux_038,client_environment,0.0,0.0,intermediate,"env_aux_038 noise, zone",score_client_environment,0.0
 ar_avg_12,finance,0.0,0.0,intermediate,"ar, ar_avg_12 noise",score_finance,0.0
 ar_avg_6,finance,0.0,0.0,intermediate,"ar_avg_6 noise, ar",score_finance,0.0
-ar_avg_3,finance,0.0,0.0,intermediate,"ar_avg_3 noise, ar",score_finance,0.0
-ar_sum_12,finance,0.0,0.0,intermediate,"ar_sum_12 noise, ar",score_finance,0.0
+ar_sum_12,finance,0.0,0.0,intermediate,"ar, ar_sum_12 noise",score_finance,0.0
 ar_sum_6,finance,0.0,0.0,intermediate,"ar, ar_sum_6 noise",score_finance,0.0
 ar_sum_3,finance,0.0,0.0,intermediate,"ar, ar_sum_3 noise",score_finance,0.0
 cash_avg_12,finance,0.0,0.0,intermediate,"cash_avg_12 noise, cash",score_finance,0.0
 cash_avg_6,finance,0.0,0.0,intermediate,"cash, cash_avg_6 noise",score_finance,0.0
 cash_avg_3,finance,0.0,0.0,intermediate,"cash, cash_avg_3 noise",score_finance,0.0
-cash_sum_12,finance,0.0,0.0,intermediate,"cash, cash_sum_12 noise",score_finance,0.0
-debt_avg_12,finance,0.0,0.0,intermediate,"debt, debt_avg_12 noise",score_finance,0.0
+cash_sum_12,finance,0.0,0.0,intermediate,"cash_sum_12 noise, cash",score_finance,0.0
+cash_sum_6,finance,0.0,0.0,intermediate,"cash, cash_sum_6 noise",score_finance,0.0
+debt_avg_12,finance,0.0,0.0,intermediate,"debt_avg_12 noise, debt",score_finance,0.0
 debt_avg_6,finance,0.0,0.0,intermediate,"debt_avg_6 noise, debt",score_finance,0.0
 debt_avg_3,finance,0.0,0.0,intermediate,"debt_avg_3 noise, debt",score_finance,0.0
 permit_risk,project_rp,0.0,0.0,source,,score_project_rp,0.0
+debt_sum_6,finance,0.0,0.0,intermediate,"debt_sum_6 noise, debt",score_finance,0.0
 debt_sum_3,finance,0.0,0.0,intermediate,"debt_sum_3 noise, debt",score_finance,0.0
-ebitda_avg_12,finance,0.0,0.0,intermediate,"ebitda_avg_12 noise, ebitda",score_finance,0.0
-ebitda_avg_6,finance,0.0,0.0,intermediate,"ebitda, ebitda_avg_6 noise",score_finance,0.0
-ebitda_avg_3,finance,0.0,0.0,intermediate,"ebitda_avg_3 noise, ebitda",score_finance,0.0
-ebitda_sum_6,finance,0.0,0.0,intermediate,"ebitda_sum_6 noise, ebitda",score_finance,0.0
+ebitda_avg_12,finance,0.0,0.0,intermediate,"ebitda, ebitda_avg_12 noise",score_finance,0.0
+ebitda_avg_3,finance,0.0,0.0,intermediate,"ebitda, ebitda_avg_3 noise",score_finance,0.0
 tax_exp,finance,0.0,0.0,source,,score_finance,0.0
 revenue_avg_12,finance,0.0,0.0,intermediate,"revenue, revenue_avg_12 noise",score_finance,0.0
 revenue_avg_6,finance,0.0,0.0,intermediate,"revenue, revenue_avg_6 noise",score_finance,0.0
-revenue_avg_3,finance,0.0,0.0,intermediate,"revenue, revenue_avg_3 noise",score_finance,0.0
-revenue_sum_12,finance,0.0,0.0,intermediate,"revenue_sum_12 noise, revenue",score_finance,0.0
+revenue_avg_3,finance,0.0,0.0,intermediate,"revenue_avg_3 noise, revenue",score_finance,0.0
+revenue_sum_12,finance,0.0,0.0,intermediate,"revenue, revenue_sum_12 noise",score_finance,0.0
 revenue_sum_6,finance,0.0,0.0,intermediate,"revenue, revenue_sum_6 noise",score_finance,0.0
 revenue_sum_3,finance,0.0,0.0,intermediate,"revenue, revenue_sum_3 noise",score_finance,0.0
 prvsn_rate_avg_12,finance,0.0,0.0,intermediate,"prvsn_rate_avg_12 noise, prvsn_rate",score_finance,0.0
 capex,finance,0.0,0.0,source,,score_finance,0.0
-debt_sum_6,finance,0.0,0.0,intermediate,"debt, debt_sum_6 noise",score_finance,0.0
+debt_sum_12,finance,0.0,0.0,intermediate,"debt_sum_12 noise, debt",score_finance,0.0
+txn_stock_033_w3,transactions,0.0,0.0,intermediate,"txn_stock_033, txn_stock_033_w3 noise",score_transactions,0.0
 txn_stock_032_w12,transactions,0.0,0.0,intermediate,"txn_stock_032_w12 noise, txn_stock_032",score_transactions,0.0
 txn_stock_032_w6,transactions,0.0,0.0,intermediate,"txn_stock_032, txn_stock_032_w6 noise",score_transactions,0.0
 txn_stock_032_w3,transactions,0.0,0.0,intermediate,"txn_stock_032, txn_stock_032_w3 noise",score_transactions,0.0
 txn_stock_031_w12,transactions,0.0,0.0,intermediate,"txn_stock_031_w12 noise, txn_stock_031",score_transactions,0.0
-txn_stock_031_w6,transactions,0.0,0.0,intermediate,"txn_stock_031_w6 noise, txn_stock_031",score_transactions,0.0
-txn_stock_030_w12,transactions,0.0,0.0,intermediate,"txn_stock_030_w12 noise, txn_stock_030",score_transactions,0.0
-txn_stock_030_w3,transactions,0.0,0.0,intermediate,"txn_stock_030_w3 noise, txn_stock_030",score_transactions,0.0
+txn_stock_031_w6,transactions,0.0,0.0,intermediate,"txn_stock_031, txn_stock_031_w6 noise",score_transactions,0.0
+txn_stock_030_w12,transactions,0.0,0.0,intermediate,"txn_stock_030, txn_stock_030_w12 noise",score_transactions,0.0
+txn_stock_030_w3,transactions,0.0,0.0,intermediate,"txn_stock_030, txn_stock_030_w3 noise",score_transactions,0.0
+txn_stock_029_w6,transactions,0.0,0.0,intermediate,"txn_stock_029, txn_stock_029_w6 noise",score_transactions,0.0
 txn_stock_029_w3,transactions,0.0,0.0,intermediate,"txn_stock_029, txn_stock_029_w3 noise",score_transactions,0.0
 txn_stock_028_w12,transactions,0.0,0.0,intermediate,"txn_stock_028_w12 noise, txn_stock_028",score_transactions,0.0
 txn_stock_028_w6,transactions,0.0,0.0,intermediate,"txn_stock_028_w6 noise, txn_stock_028",score_transactions,0.0
 txn_stock_028_w3,transactions,0.0,0.0,intermediate,"txn_stock_028_w3 noise, txn_stock_028",score_transactions,0.0
-txn_stock_027_w12,transactions,0.0,0.0,intermediate,"txn_stock_027, txn_stock_027_w12 noise",score_transactions,0.0
-txn_stock_027_w6,transactions,0.0,0.0,intermediate,"txn_stock_027, txn_stock_027_w6 noise",score_transactions,0.0
 related_co_cnt,client_environment,0.0,0.0,source,,score_client_environment,0.0
-txn_stock_021,transactions,0.0,0.0,source,,"txn_stock_021_w3, txn_stock_021_w6, txn_stock_021_w12, score_transactions",-3.369012847542763e-05
-txn_stock_026_w3,transactions,0.0,0.0,intermediate,"txn_stock_026, txn_stock_026_w3 noise",score_transactions,0.0
-txn_stock_025_w12,transactions,0.0,0.0,intermediate,"txn_stock_025_w12 noise, txn_stock_025",score_transactions,0.0
-txn_stock_025_w6,transactions,0.0,0.0,intermediate,"txn_stock_025, txn_stock_025_w6 noise",score_transactions,0.0
-txn_stock_025_w3,transactions,0.0,0.0,intermediate,"txn_stock_025, txn_stock_025_w3 noise",score_transactions,0.0
-txn_stock_024_w12,transactions,0.0,0.0,intermediate,"txn_stock_024, txn_stock_024_w12 noise",score_transactions,0.0
-txn_stock_024_w6,transactions,0.0,0.0,intermediate,"txn_stock_024, txn_stock_024_w6 noise",score_transactions,0.0
-txn_stock_024_w3,transactions,0.0,0.0,intermediate,"txn_stock_024, txn_stock_024_w3 noise",score_transactions,0.0
-txn_stock_023_w12,transactions,0.0,0.0,intermediate,"txn_stock_023, txn_stock_023_w12 noise",score_transactions,0.0
-txn_stock_023_w6,transactions,0.0,0.0,intermediate,"txn_stock_023, txn_stock_023_w6 noise",score_transactions,0.0
-txn_stock_023_w3,transactions,0.0,0.0,intermediate,"txn_stock_023, txn_stock_023_w3 noise",score_transactions,0.0
-txn_stock_022_w12,transactions,0.0,0.0,intermediate,"txn_stock_022, txn_stock_022_w12 noise",score_transactions,0.0
-txn_stock_022_w6,transactions,0.0,0.0,intermediate,"txn_stock_022, txn_stock_022_w6 noise",score_transactions,0.0
+txn_stock_027_w6,transactions,0.0,0.0,intermediate,"txn_stock_027_w6 noise, txn_stock_027",score_transactions,0.0
 txn_stock_027_w3,transactions,0.0,0.0,intermediate,"txn_stock_027_w3 noise, txn_stock_027",score_transactions,0.0
+txn_stock_026_w6,transactions,0.0,0.0,intermediate,"txn_stock_026, txn_stock_026_w6 noise",score_transactions,0.0
+txn_stock_026_w3,transactions,0.0,0.0,intermediate,"txn_stock_026_w3 noise, txn_stock_026",score_transactions,0.0
+txn_stock_025_w12,transactions,0.0,0.0,intermediate,"txn_stock_025, txn_stock_025_w12 noise",score_transactions,0.0
+txn_stock_025_w6,transactions,0.0,0.0,intermediate,"txn_stock_025, txn_stock_025_w6 noise",score_transactions,0.0
+txn_stock_025_w3,transactions,0.0,0.0,intermediate,"txn_stock_025_w3 noise, txn_stock_025",score_transactions,0.0
+txn_stock_024_w12,transactions,0.0,0.0,intermediate,"txn_stock_024_w12 noise, txn_stock_024",score_transactions,0.0
+txn_stock_024_w6,transactions,0.0,0.0,intermediate,"txn_stock_024_w6 noise, txn_stock_024",score_transactions,0.0
+txn_stock_024_w3,transactions,0.0,0.0,intermediate,"txn_stock_024_w3 noise, txn_stock_024",score_transactions,0.0
+txn_stock_023_w12,transactions,0.0,0.0,intermediate,"txn_stock_023_w12 noise, txn_stock_023",score_transactions,0.0
+txn_stock_023_w6,transactions,0.0,0.0,intermediate,"txn_stock_023_w6 noise, txn_stock_023",score_transactions,0.0
+txn_stock_023_w3,transactions,0.0,0.0,intermediate,"txn_stock_023_w3 noise, txn_stock_023",score_transactions,0.0
+txn_stock_027_w12,transactions,0.0,0.0,intermediate,"txn_stock_027_w12 noise, txn_stock_027",score_transactions,0.0
 region_code,client_environment,0.0,0.0,intermediate,"zone, region_code noise",score_client_environment,0.0
-zone,client_environment,0.0,0.0,source,,"env_aux_028, okved_risk, score_client_environment, env_aux_015, env_aux_035, score_meta",0.0
-is_fzn_risk_segm,transactions,0.0,0.0,source,,"prvsn_rate_1, worst_status, score_client_environment, score_claims, score_finance, claims_amt_open",0.0
+zone,client_environment,0.0,0.0,source,,"env_aux_021, env_aux_046, env_aux_016, env_aux_018, env_aux_004, env_aux_036",0.0
+is_fzn_risk_segm,transactions,0.0,0.0,source,,"score_finance, score_credit_history, affiliated_npl_cnt, npl_hist_flag, prvsn_rate_1, cash_gap_ratio",0.0
 txn_aux_002,transactions,0.0,0.0,intermediate,"txn_aux_002 noise, payment_in_stock",score_transactions,0.0
 txn_aux_001,transactions,0.0,0.0,intermediate,"payment_in_stock, txn_aux_001 noise",score_transactions,0.0
 turnover_stability,transactions,0.0,0.0,source,,score_transactions,0.0
-payment_coverage_ratio,transactions,0.0,0.0,intermediate,"payment_coverage_ratio noise, txn_stock_011, txn_stock_007, txn_stock_006, txn_stock_003, txn_stock_008",score_transactions,0.0
+payment_coverage_ratio,transactions,0.0,0.0,intermediate,"txn_stock_012, payment_coverage_ratio noise, txn_stock_009, txn_stock_010, txn_stock_007, txn_stock_001",score_transactions,0.0
 txn_cnt_sum_3,transactions,0.0,0.0,source,,score_transactions,0.0
-txn_stock_040_w12,transactions,0.0,0.0,intermediate,"txn_stock_040_w12 noise, txn_stock_040",score_transactions,0.0
+txn_stock_040_w12,transactions,0.0,0.0,intermediate,"txn_stock_040, txn_stock_040_w12 noise",score_transactions,0.0
 txn_stock_040_w6,transactions,0.0,0.0,intermediate,"txn_stock_040, txn_stock_040_w6 noise",score_transactions,0.0
 txn_stock_040_w3,transactions,0.0,0.0,intermediate,"txn_stock_040, txn_stock_040_w3 noise",score_transactions,0.0
-txn_stock_039_w12,transactions,0.0,0.0,intermediate,"txn_stock_039_w12 noise, txn_stock_039",score_transactions,0.0
+txn_stock_039_w12,transactions,0.0,0.0,intermediate,"txn_stock_039, txn_stock_039_w12 noise",score_transactions,0.0
 txn_stock_039_w6,transactions,0.0,0.0,intermediate,"txn_stock_039, txn_stock_039_w6 noise",score_transactions,0.0
-txn_stock_033_w3,transactions,0.0,0.0,intermediate,"txn_stock_033, txn_stock_033_w3 noise",score_transactions,0.0
+txn_stock_033_w6,transactions,0.0,0.0,intermediate,"txn_stock_033, txn_stock_033_w6 noise",score_transactions,0.0
 txn_stock_038_w12,transactions,0.0,0.0,intermediate,"txn_stock_038_w12 noise, txn_stock_038",score_transactions,0.0
 txn_stock_038_w6,transactions,0.0,0.0,intermediate,"txn_stock_038, txn_stock_038_w6 noise",score_transactions,0.0
-txn_stock_037_w12,transactions,0.0,0.0,intermediate,"txn_stock_037, txn_stock_037_w12 noise",score_transactions,0.0
-txn_stock_037_w6,transactions,0.0,0.0,intermediate,"txn_stock_037, txn_stock_037_w6 noise",score_transactions,0.0
+txn_stock_037_w12,transactions,0.0,0.0,intermediate,"txn_stock_037_w12 noise, txn_stock_037",score_transactions,0.0
+txn_stock_037_w6,transactions,0.0,0.0,intermediate,"txn_stock_037_w6 noise, txn_stock_037",score_transactions,0.0
 txn_stock_037_w3,transactions,0.0,0.0,intermediate,"txn_stock_037_w3 noise, txn_stock_037",score_transactions,0.0
-txn_stock_036_w12,transactions,0.0,0.0,intermediate,"txn_stock_036, txn_stock_036_w12 noise",score_transactions,0.0
+txn_stock_036_w12,transactions,0.0,0.0,intermediate,"txn_stock_036_w12 noise, txn_stock_036",score_transactions,0.0
 txn_stock_036_w6,transactions,0.0,0.0,intermediate,"txn_stock_036_w6 noise, txn_stock_036",score_transactions,0.0
-txn_stock_036_w3,transactions,0.0,0.0,intermediate,"txn_stock_036, txn_stock_036_w3 noise",score_transactions,0.0
-txn_stock_035_w12,transactions,0.0,0.0,intermediate,"txn_stock_035_w12 noise, txn_stock_035",score_transactions,0.0
-txn_stock_035_w3,transactions,0.0,0.0,intermediate,"txn_stock_035_w3 noise, txn_stock_035",score_transactions,0.0
+txn_stock_036_w3,transactions,0.0,0.0,intermediate,"txn_stock_036_w3 noise, txn_stock_036",score_transactions,0.0
+txn_stock_035_w12,transactions,0.0,0.0,intermediate,"txn_stock_035, txn_stock_035_w12 noise",score_transactions,0.0
+txn_stock_035_w3,transactions,0.0,0.0,intermediate,"txn_stock_035, txn_stock_035_w3 noise",score_transactions,0.0
 txn_stock_034_w6,transactions,0.0,0.0,intermediate,"txn_stock_034, txn_stock_034_w6 noise",score_transactions,0.0
-txn_stock_034_w3,transactions,0.0,0.0,intermediate,"txn_stock_034_w3 noise, txn_stock_034",score_transactions,0.0
-txn_stock_033_w12,transactions,0.0,0.0,intermediate,"txn_stock_033_w12 noise, txn_stock_033",score_transactions,0.0
-txn_stock_033_w6,transactions,0.0,0.0,intermediate,"txn_stock_033, txn_stock_033_w6 noise",score_transactions,0.0
+txn_stock_034_w3,transactions,0.0,0.0,intermediate,"txn_stock_034, txn_stock_034_w3 noise",score_transactions,0.0
+txn_stock_033_w12,transactions,0.0,0.0,intermediate,"txn_stock_033, txn_stock_033_w12 noise",score_transactions,0.0
 txn_stock_039_w3,transactions,0.0,0.0,intermediate,"txn_stock_039, txn_stock_039_w3 noise",score_transactions,0.0
-fin_aux_022,finance,0.0,0.0,intermediate,"revenue, fin_aux_022 noise",score_finance,0.0
-fin_aux_021,finance,0.0,0.0,intermediate,"revenue, fin_aux_021 noise",score_finance,0.0
-fin_aux_020,finance,0.0,0.0,intermediate,"revenue, fin_aux_020 noise",score_finance,0.0
-fin_aux_019,finance,0.0,0.0,intermediate,"revenue, fin_aux_019 noise",score_finance,0.0
+fin_aux_024,finance,0.0,0.0,intermediate,"fin_aux_024 noise, revenue",score_finance,0.0
+fin_aux_023,finance,0.0,0.0,intermediate,"revenue, fin_aux_023 noise",score_finance,0.0
+fin_aux_022,finance,0.0,0.0,intermediate,"fin_aux_022 noise, revenue",score_finance,0.0
+fin_aux_021,finance,0.0,0.0,intermediate,"fin_aux_021 noise, revenue",score_finance,0.0
+fin_aux_020,finance,0.0,0.0,intermediate,"fin_aux_020 noise, revenue",score_finance,0.0
+fin_aux_019,finance,0.0,0.0,intermediate,"fin_aux_019 noise, revenue",score_finance,0.0
 fin_aux_018,finance,0.0,0.0,intermediate,"revenue, fin_aux_018 noise",score_finance,0.0
 fin_aux_017,finance,0.0,0.0,intermediate,"revenue, fin_aux_017 noise",score_finance,0.0
 fin_aux_016,finance,0.0,0.0,intermediate,"revenue, fin_aux_016 noise",score_finance,0.0
 fin_aux_015,finance,0.0,0.0,intermediate,"revenue, fin_aux_015 noise",score_finance,0.0
 fin_aux_014,finance,0.0,0.0,intermediate,"revenue, fin_aux_014 noise",score_finance,0.0
-fin_aux_013,finance,0.0,0.0,intermediate,"revenue, fin_aux_013 noise",score_finance,0.0
+fin_aux_013,finance,0.0,0.0,intermediate,"fin_aux_013 noise, revenue",score_finance,0.0
 fin_aux_012,finance,0.0,0.0,intermediate,"revenue, fin_aux_012 noise",score_finance,0.0
-fin_aux_011,finance,0.0,0.0,intermediate,"revenue, fin_aux_011 noise",score_finance,0.0
+is_fzn_risk_segm,credit_history,0.0,0.0,source,,"score_finance, score_credit_history, affiliated_npl_cnt, npl_hist_flag, prvsn_rate_1, cash_gap_ratio",0.0
 fin_aux_010,finance,0.0,0.0,intermediate,"revenue, fin_aux_010 noise",score_finance,0.0
-is_fzn_risk_segm,credit_history,0.0,0.0,source,,"prvsn_rate_1, worst_status, score_client_environment, score_claims, score_finance, claims_amt_open",0.0
+fin_aux_009,finance,0.0,0.0,intermediate,"revenue, fin_aux_009 noise",score_finance,0.0
 fin_aux_008,finance,0.0,0.0,intermediate,"revenue, fin_aux_008 noise",score_finance,0.0
 fin_aux_007,finance,0.0,0.0,intermediate,"revenue, fin_aux_007 noise",score_finance,0.0
 fin_aux_006,finance,0.0,0.0,intermediate,"revenue, fin_aux_006 noise",score_finance,0.0
-fin_aux_005,finance,0.0,0.0,intermediate,"fin_aux_005 noise, revenue",score_finance,0.0
-fin_aux_004,finance,0.0,0.0,intermediate,"revenue, fin_aux_004 noise",score_finance,0.0
+fin_aux_005,finance,0.0,0.0,intermediate,"revenue, fin_aux_005 noise",score_finance,0.0
 fin_aux_003,finance,0.0,0.0,intermediate,"revenue, fin_aux_003 noise",score_finance,0.0
-fin_aux_002,finance,0.0,0.0,intermediate,"revenue, fin_aux_002 noise",score_finance,0.0
-fin_aux_001,finance,0.0,0.0,intermediate,"revenue, fin_aux_001 noise",score_finance,0.0
-ap_avg_12,finance,0.0,0.0,intermediate,"ap_avg_12 noise, ap",score_finance,0.0
-ap_avg_6,finance,0.0,0.0,intermediate,"ap_avg_6 noise, ap",score_finance,0.0
-ap_avg_3,finance,0.0,0.0,intermediate,"ap_avg_3 noise, ap",score_finance,0.0
-ap_sum_12,finance,0.0,0.0,intermediate,"ap_sum_12 noise, ap",score_finance,0.0
+fin_aux_002,finance,0.0,0.0,intermediate,"fin_aux_002 noise, revenue",score_finance,0.0
+fin_aux_001,finance,0.0,0.0,intermediate,"fin_aux_001 noise, revenue",score_finance,0.0
+ap_avg_12,finance,0.0,0.0,intermediate,"ap, ap_avg_12 noise",score_finance,0.0
+ap_avg_6,finance,0.0,0.0,intermediate,"ap, ap_avg_6 noise",score_finance,0.0
+ap_avg_3,finance,0.0,0.0,intermediate,"ap, ap_avg_3 noise",score_finance,0.0
+ap_sum_12,finance,0.0,0.0,intermediate,"ap, ap_sum_12 noise",score_finance,0.0
 ap_sum_6,finance,0.0,0.0,intermediate,"ap_sum_6 noise, ap",score_finance,0.0
-interest_exp,finance,0.0,0.0,source,,score_finance,0.0
-fin_aux_009,finance,0.0,0.0,intermediate,"revenue, fin_aux_009 noise",score_finance,0.0
+fin_aux_011,finance,0.0,0.0,intermediate,"fin_aux_011 noise, revenue",score_finance,0.0
+claim_age_avg,claims,0.0,0.0,source,,score_claims,0.0
+claims_cnt_closed,claims,0.0,0.0,source,,score_claims,0.0
+claims_amt_closed,claims,0.0,0.0,source,,score_claims,0.0
 claims_cnt_open,claims,0.0,0.0,source,,score_claims,0.0
-is_fzn_risk_segm,finance,0.0,0.0,source,,"prvsn_rate_1, worst_status, score_client_environment, score_claims, score_finance, claims_amt_open",0.0
-fin_aux_049,finance,0.0,0.0,intermediate,"revenue, fin_aux_049 noise",score_finance,0.0
+is_fzn_risk_segm,finance,0.0,0.0,source,,"score_finance, score_credit_history, affiliated_npl_cnt, npl_hist_flag, prvsn_rate_1, cash_gap_ratio",0.0
+fin_aux_049,finance,0.0,0.0,intermediate,"fin_aux_049 noise, revenue",score_finance,0.0
 fin_aux_048,finance,0.0,0.0,intermediate,"revenue, fin_aux_048 noise",score_finance,0.0
 fin_aux_047,finance,0.0,0.0,intermediate,"revenue, fin_aux_047 noise",score_finance,0.0
-fin_aux_046,finance,0.0,0.0,intermediate,"revenue, fin_aux_046 noise",score_finance,0.0
-fin_aux_045,finance,0.0,0.0,intermediate,"revenue, fin_aux_045 noise",score_finance,0.0
-fin_aux_044,finance,0.0,0.0,intermediate,"revenue, fin_aux_044 noise",score_finance,0.0
+fin_aux_046,finance,0.0,0.0,intermediate,"fin_aux_046 noise, revenue",score_finance,0.0
+fin_aux_045,finance,0.0,0.0,intermediate,"fin_aux_045 noise, revenue",score_finance,0.0
+fin_aux_044,finance,0.0,0.0,intermediate,"fin_aux_044 noise, revenue",score_finance,0.0
 fin_aux_043,finance,0.0,0.0,intermediate,"revenue, fin_aux_043 noise",score_finance,0.0
-fin_aux_042,finance,0.0,0.0,intermediate,"revenue, fin_aux_042 noise",score_finance,0.0
-fin_aux_041,finance,0.0,0.0,intermediate,"fin_aux_041 noise, revenue",score_finance,0.0
+fin_aux_042,finance,0.0,0.0,intermediate,"fin_aux_042 noise, revenue",score_finance,0.0
+fin_aux_025,finance,0.0,0.0,intermediate,"revenue, fin_aux_025 noise",score_finance,0.0
 fin_aux_040,finance,0.0,0.0,intermediate,"revenue, fin_aux_040 noise",score_finance,0.0
-fin_aux_039,finance,0.0,0.0,intermediate,"revenue, fin_aux_039 noise",score_finance,0.0
-fin_aux_023,finance,0.0,0.0,intermediate,"fin_aux_023 noise, revenue",score_finance,0.0
+fin_aux_039,finance,0.0,0.0,intermediate,"fin_aux_039 noise, revenue",score_finance,0.0
+fin_aux_038,finance,0.0,0.0,intermediate,"fin_aux_038 noise, revenue",score_finance,0.0
 fin_aux_037,finance,0.0,0.0,intermediate,"revenue, fin_aux_037 noise",score_finance,0.0
-fin_aux_036,finance,0.0,0.0,intermediate,"revenue, fin_aux_036 noise",score_finance,0.0
 fin_aux_035,finance,0.0,0.0,intermediate,"revenue, fin_aux_035 noise",score_finance,0.0
-fin_aux_034,finance,0.0,0.0,intermediate,"revenue, fin_aux_034 noise",score_finance,0.0
-fin_aux_033,finance,0.0,0.0,intermediate,"fin_aux_033 noise, revenue",score_finance,0.0
+fin_aux_034,finance,0.0,0.0,intermediate,"fin_aux_034 noise, revenue",score_finance,0.0
+fin_aux_033,finance,0.0,0.0,intermediate,"revenue, fin_aux_033 noise",score_finance,0.0
 fin_aux_032,finance,0.0,0.0,intermediate,"revenue, fin_aux_032 noise",score_finance,0.0
 fin_aux_031,finance,0.0,0.0,intermediate,"revenue, fin_aux_031 noise",score_finance,0.0
-fin_aux_030,finance,0.0,0.0,intermediate,"revenue, fin_aux_030 noise",score_finance,0.0
-fin_aux_029,finance,0.0,0.0,intermediate,"revenue, fin_aux_029 noise",score_finance,0.0
-fin_aux_028,finance,0.0,0.0,intermediate,"revenue, fin_aux_028 noise",score_finance,0.0
+fin_aux_030,finance,0.0,0.0,intermediate,"fin_aux_030 noise, revenue",score_finance,0.0
+fin_aux_029,finance,0.0,0.0,intermediate,"fin_aux_029 noise, revenue",score_finance,0.0
+fin_aux_028,finance,0.0,0.0,intermediate,"fin_aux_028 noise, revenue",score_finance,0.0
 fin_aux_027,finance,0.0,0.0,intermediate,"revenue, fin_aux_027 noise",score_finance,0.0
-fin_aux_026,finance,0.0,0.0,intermediate,"fin_aux_026 noise, revenue",score_finance,0.0
-fin_aux_025,finance,0.0,0.0,intermediate,"revenue, fin_aux_025 noise",score_finance,0.0
-fin_aux_024,finance,0.0,0.0,intermediate,"revenue, fin_aux_024 noise",score_finance,0.0
-fin_aux_038,finance,0.0,0.0,intermediate,"revenue, fin_aux_038 noise",score_finance,0.0
-ar,finance,0.0,0.0,source,,"ar_avg_3, ar_sum_6, ar_avg_12, ar_sum_3, ar_avg_6, score_finance",0.0
-debt,finance,0.0,0.0,source,,"debt_sum_3, escrow_fact_dev_plan, debt_avg_12, score_finance, debt_avg_6, debt_sum_12",-0.0006513686385005713
+fin_aux_026,finance,0.0,0.0,intermediate,"revenue, fin_aux_026 noise",score_finance,0.0
+fin_aux_041,finance,0.0,0.0,intermediate,"fin_aux_041 noise, revenue",score_finance,0.0
+ap,finance,0.0,0.0,source,,"ap_sum_3, ap_sum_6, score_finance, ap_sum_12, ap_avg_3, ap_avg_6",0.0
+ar,finance,0.0,0.0,source,,"ar_avg_6, ar_sum_6, ar_sum_12, score_finance, ar_avg_12, ar_sum_3",0.0
+debt,finance,0.0,0.0,source,,"fund_gap, debt_sum_12, score_finance, debt_sum_6, escrow_fact_dev_plan, debt_avg_12",0.0002449264284223318
 equity,finance,0.0,0.0,source,,score_finance,0.0
 total_assets,finance,0.0,0.0,source,,score_finance,0.0
-net_profit,finance,0.0,0.0,source,,score_finance,0.0
-ebitda,finance,0.0,0.0,source,,"score_finance, ebitda_sum_3, ebitda_avg_6, ebitda_avg_3, ebitda_sum_12, ebitda_sum_6",0.0
+ebitda,finance,0.0,0.0,source,,"ebitda_sum_6, ebitda_avg_6, ebitda_avg_3, ebitda_sum_12, score_finance, ebitda_avg_12",0.0
 cogs,finance,0.0,0.0,source,,score_finance,0.0
-revenue,finance,0.0,0.0,source,,"fin_aux_022, fin_aux_039, fin_aux_025, fin_aux_020, fund_gap, fin_aux_015",0.00014387955889105797
-ebitda_margin,finance,0.0,0.0,source,,"score_finance, fund_gap, escrow_fact_dev_plan",0.0006724069826304913
+revenue,finance,0.0,0.0,source,,"fin_aux_012, revenue_avg_3, revenue_sum_6, fin_aux_022, fin_aux_013, fin_aux_040",0.0003679441288113594
+ebitda_margin,finance,0.0,0.0,source,,"score_finance, fund_gap, escrow_fact_dev_plan",-0.0004928503185510635
 revenue_yoy,finance,0.0,0.0,source,,score_finance,0.0
-prvsn_rate,finance,0.0,0.0,source,,"prvsn_rate_sum_6, prvsn_rate_sum_3, score_finance, prvsn_rate_avg_6, prvsn_rate_sum_12, prvsn_rate_avg_3",0.0
-prvsn_rate_1,finance,0.0,0.0,intermediate,"prvsn_rate_1 noise, is_fzn_risk_segm","escrow_fact_dev_plan, score_finance, fund_gap",0.0
+prvsn_rate,finance,0.0,0.0,source,,"prvsn_rate_sum_3, prvsn_rate_avg_12, score_finance, prvsn_rate_sum_6, prvsn_rate_avg_3, prvsn_rate_avg_6",0.0
+prvsn_rate_1,finance,0.0,0.0,intermediate,"prvsn_rate_1 noise, is_fzn_risk_segm","fund_gap, escrow_fact_dev_plan, score_finance",0.0
 dev_plan_fact,project_rp,0.0,0.0,source,,score_project_rp,0.0
-env_aux_028,client_environment,0.0,0.0,intermediate,"env_aux_028 noise, zone",score_client_environment,0.0
-env_aux_029,client_environment,0.0,0.0,intermediate,"env_aux_029 noise, zone",score_client_environment,0.0
-env_aux_037,client_environment,0.0,0.0,intermediate,"env_aux_037 noise, zone",score_client_environment,0.0
-ap_sum_3,finance,0.0,0.0,intermediate,"ap_sum_3 noise, ap",score_finance,0.0
-env_aux_005,client_environment,0.0,0.0,intermediate,"env_aux_005 noise, zone",score_client_environment,0.0
-prvsn_rate_avg_6,finance,0.0,0.0,intermediate,"prvsn_rate, prvsn_rate_avg_6 noise",score_finance,0.0
-prvsn_rate_avg_3,finance,0.0,0.0,intermediate,"prvsn_rate, prvsn_rate_avg_3 noise",score_finance,0.0
+interest_exp,finance,0.0,0.0,source,,score_finance,0.0
+env_aux_029,client_environment,0.0,0.0,intermediate,"zone, env_aux_029 noise",score_client_environment,0.0
+env_aux_037,client_environment,0.0,0.0,intermediate,"zone, env_aux_037 noise",score_client_environment,0.0
+ap_sum_3,finance,0.0,0.0,intermediate,"ap, ap_sum_3 noise",score_finance,0.0
+env_aux_005,client_environment,0.0,0.0,intermediate,"zone, env_aux_005 noise",score_client_environment,0.0
+prvsn_rate_avg_6,finance,0.0,0.0,intermediate,"prvsn_rate_avg_6 noise, prvsn_rate",score_finance,0.0
+prvsn_rate_avg_3,finance,0.0,0.0,intermediate,"prvsn_rate_avg_3 noise, prvsn_rate",score_finance,0.0
 prvsn_rate_sum_12,finance,0.0,0.0,intermediate,"prvsn_rate_sum_12 noise, prvsn_rate",score_finance,0.0
-prvsn_rate_sum_6,finance,0.0,0.0,intermediate,"prvsn_rate_sum_6 noise, prvsn_rate",score_finance,0.0
+prvsn_rate_sum_6,finance,0.0,0.0,intermediate,"prvsn_rate, prvsn_rate_sum_6 noise",score_finance,0.0
 prvsn_rate_sum_3,finance,0.0,0.0,intermediate,"prvsn_rate, prvsn_rate_sum_3 noise",score_finance,0.0
 roe,finance,0.0,0.0,source,,score_finance,0.0
 roa,finance,0.0,0.0,source,,score_finance,0.0
 leverage,finance,0.0,0.0,source,,score_finance,0.0
 dscr,finance,0.0,0.0,source,,score_finance,0.0
 quick_ratio,finance,0.0,0.0,source,,score_finance,0.0
-ebitda_sum_3,finance,0.0,0.0,intermediate,"ebitda_sum_3 noise, ebitda",score_finance,0.0
-env_aux_027,client_environment,0.0,0.0,intermediate,"zone, env_aux_027 noise",score_client_environment,0.0
+ebitda_sum_3,finance,0.0,0.0,intermediate,"ebitda, ebitda_sum_3 noise",score_finance,0.0
+env_aux_028,client_environment,0.0,0.0,intermediate,"env_aux_028 noise, zone",score_client_environment,0.0
 env_aux_026,client_environment,0.0,0.0,intermediate,"env_aux_026 noise, zone",score_client_environment,0.0
-env_aux_025,client_environment,0.0,0.0,intermediate,"env_aux_025 noise, zone",score_client_environment,0.0
+env_aux_025,client_environment,0.0,0.0,intermediate,"zone, env_aux_025 noise",score_client_environment,0.0
 env_aux_024,client_environment,0.0,0.0,intermediate,"zone, env_aux_024 noise",score_client_environment,0.0
-env_aux_023,client_environment,0.0,0.0,intermediate,"env_aux_023 noise, zone",score_client_environment,0.0
+env_aux_023,client_environment,0.0,0.0,intermediate,"zone, env_aux_023 noise",score_client_environment,0.0
 env_aux_022,client_environment,0.0,0.0,intermediate,"zone, env_aux_022 noise",score_client_environment,0.0
-env_aux_021,client_environment,0.0,0.0,intermediate,"env_aux_021 noise, zone",score_client_environment,0.0
+env_aux_021,client_environment,0.0,0.0,intermediate,"zone, env_aux_021 noise",score_client_environment,0.0
 env_aux_020,client_environment,0.0,0.0,intermediate,"zone, env_aux_020 noise",score_client_environment,0.0
 env_aux_019,client_environment,0.0,0.0,intermediate,"env_aux_019 noise, zone",score_client_environment,0.0
 env_aux_018,client_environment,0.0,0.0,intermediate,"env_aux_018 noise, zone",score_client_environment,0.0
 env_aux_017,client_environment,0.0,0.0,intermediate,"env_aux_017 noise, zone",score_client_environment,0.0
 env_aux_016,client_environment,0.0,0.0,intermediate,"env_aux_016 noise, zone",score_client_environment,0.0
-env_aux_015,client_environment,0.0,0.0,intermediate,"env_aux_015 noise, zone",score_client_environment,0.0
-env_aux_014,client_environment,0.0,0.0,intermediate,"env_aux_014 noise, zone",score_client_environment,0.0
-ap,finance,0.0,0.0,source,,"ap_sum_6, ap_sum_12, ap_sum_3, ap_avg_12, score_finance, ap_avg_3",0.0
+env_aux_015,client_environment,0.0,0.0,intermediate,"zone, env_aux_015 noise",score_client_environment,0.0
+age_company,client_environment,0.0,0.0,source,,score_client_environment,0.0
 env_aux_012,client_environment,0.0,0.0,intermediate,"env_aux_012 noise, zone",score_client_environment,0.0
 env_aux_011,client_environment,0.0,0.0,intermediate,"env_aux_011 noise, zone",score_client_environment,0.0
 env_aux_010,client_environment,0.0,0.0,intermediate,"env_aux_010 noise, zone",score_client_environment,0.0
 env_aux_009,client_environment,0.0,0.0,intermediate,"zone, env_aux_009 noise",score_client_environment,0.0
-env_aux_008,client_environment,0.0,0.0,intermediate,"env_aux_008 noise, zone",score_client_environment,0.0
-env_aux_007,client_environment,0.0,0.0,intermediate,"env_aux_007 noise, zone",score_client_environment,0.0
-env_aux_006,client_environment,0.0,0.0,intermediate,"env_aux_006 noise, zone",score_client_environment,0.0
+env_aux_008,client_environment,0.0,0.0,intermediate,"zone, env_aux_008 noise",score_client_environment,0.0
+env_aux_007,client_environment,0.0,0.0,intermediate,"zone, env_aux_007 noise",score_client_environment,0.0
+env_aux_006,client_environment,0.0,0.0,intermediate,"zone, env_aux_006 noise",score_client_environment,0.0
 wc_cycle,finance,0.0,0.0,source,,score_finance,0.0
-env_aux_004,client_environment,0.0,0.0,intermediate,"zone, env_aux_004 noise",score_client_environment,0.0
+env_aux_004,client_environment,0.0,0.0,intermediate,"env_aux_004 noise, zone",score_client_environment,0.0
 env_aux_003,client_environment,0.0,0.0,intermediate,"env_aux_003 noise, zone",score_client_environment,0.0
-env_aux_001,client_environment,0.0,0.0,intermediate,"env_aux_001 noise, zone",score_client_environment,0.0
-affiliated_npl_cnt,client_environment,0.0,0.0,intermediate,"is_fzn_risk_segm, affiliated_npl_cnt noise",score_client_environment,0.0
-okved_risk,client_environment,0.0,0.0,intermediate,"is_fzn_risk_segm, zone, okved_risk noise",score_client_environment,0.0
-age_company,client_environment,0.0,0.0,source,,score_client_environment,0.0
+env_aux_002,client_environment,0.0,0.0,intermediate,"zone, env_aux_002 noise",score_client_environment,0.0
+env_aux_001,client_environment,0.0,0.0,intermediate,"zone, env_aux_001 noise",score_client_environment,0.0
+affiliated_npl_cnt,client_environment,0.0,0.0,intermediate,"affiliated_npl_cnt noise, is_fzn_risk_segm",score_client_environment,0.0
+okved_risk,client_environment,0.0,0.0,intermediate,"okved_risk noise, zone, is_fzn_risk_segm",score_client_environment,0.0
 env_aux_013,client_environment,0.0,0.0,intermediate,"zone, env_aux_013 noise",score_client_environment,0.0
+overdue_cnt_cnt_6,credit_history,0.0,0.0,intermediate,"overdue_cnt_cnt_6 noise, overdue_cnt",score_credit_history,0.0
 overdue_cnt_cnt_3,credit_history,0.0,0.0,intermediate,"overdue_cnt_cnt_3 noise, overdue_cnt",score_credit_history,0.0
 overdue_cnt_max_12,credit_history,0.0,0.0,intermediate,"overdue_cnt_max_12 noise, overdue_cnt",score_credit_history,0.0
 overdue_cnt_max_6,credit_history,0.0,0.0,intermediate,"overdue_cnt_max_6 noise, overdue_cnt",score_credit_history,0.0
 overdue_cnt_sum_12,credit_history,0.0,0.0,intermediate,"overdue_cnt_sum_12 noise, overdue_cnt",score_credit_history,0.0
-overdue_cnt_sum_3,credit_history,0.0,0.0,intermediate,"overdue_cnt_sum_3 noise, overdue_cnt",score_credit_history,0.0
-overdue_amt_cnt_12,credit_history,0.0,0.0,intermediate,"overdue_amt_cnt_12 noise, overdue_amt",score_credit_history,0.0
+overdue_cnt_sum_6,credit_history,0.0,0.0,intermediate,"overdue_cnt_sum_6 noise, overdue_cnt",score_credit_history,0.0
+overdue_cnt_sum_3,credit_history,0.0,0.0,intermediate,"overdue_cnt, overdue_cnt_sum_3 noise",score_credit_history,0.0
+overdue_amt_cnt_12,credit_history,0.0,0.0,intermediate,"overdue_amt, overdue_amt_cnt_12 noise",score_credit_history,0.0
 overdue_amt_cnt_6,credit_history,0.0,0.0,intermediate,"overdue_amt, overdue_amt_cnt_6 noise",score_credit_history,0.0
-overdue_amt_cnt_3,credit_history,0.0,0.0,intermediate,"overdue_amt_cnt_3 noise, overdue_amt",score_credit_history,0.0
-overdue_amt_max_12,credit_history,0.0,0.0,intermediate,"overdue_amt_max_12 noise, overdue_amt",score_credit_history,0.0
+overdue_amt_cnt_3,credit_history,0.0,0.0,intermediate,"overdue_amt, overdue_amt_cnt_3 noise",score_credit_history,0.0
+overdue_amt_max_12,credit_history,0.0,0.0,intermediate,"overdue_amt, overdue_amt_max_12 noise",score_credit_history,0.0
 overdue_amt_max_6,credit_history,0.0,0.0,intermediate,"overdue_amt, overdue_amt_max_6 noise",score_credit_history,0.0
 overdue_amt_max_3,credit_history,0.0,0.0,intermediate,"overdue_amt_max_3 noise, overdue_amt",score_credit_history,0.0
-restr_cnt_cnt_12,credit_history,0.0,0.0,intermediate,"restr_cnt_cnt_12 noise, restr_cnt",score_credit_history,0.0
-restr_cnt_cnt_6,credit_history,0.0,0.0,intermediate,"restr_cnt_cnt_6 noise, restr_cnt",score_credit_history,0.0
-claims_amt_closed,claims,0.0,0.0,source,,score_claims,0.0
-restr_cnt_max_6,credit_history,0.0,0.0,intermediate,"restr_cnt_max_6 noise, restr_cnt",score_credit_history,0.0
-restr_cnt_max_3,credit_history,0.0,0.0,intermediate,"restr_cnt_max_3 noise, restr_cnt",score_credit_history,0.0
-restr_cnt_sum_12,credit_history,0.0,0.0,intermediate,"restr_cnt_sum_12 noise, restr_cnt",score_credit_history,0.0
-restr_cnt_sum_6,credit_history,0.0,0.0,intermediate,"restr_cnt_sum_6 noise, restr_cnt",score_credit_history,0.0
-restr_cnt_sum_3,credit_history,0.0,0.0,intermediate,"restr_cnt_sum_3 noise, restr_cnt",score_credit_history,0.0
+claims_amt_sum_12,claims,0.0,0.0,source,,score_claims,0.0
+restr_cnt_cnt_6,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_cnt_6 noise",score_credit_history,0.0
+restr_cnt_cnt_3,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_cnt_3 noise",score_credit_history,0.0
+restr_cnt_max_12,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_max_12 noise",score_credit_history,0.0
+restr_cnt_max_6,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_max_6 noise",score_credit_history,0.0
+restr_cnt_max_3,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_max_3 noise",score_credit_history,0.0
+restr_cnt_sum_12,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_sum_12 noise",score_credit_history,0.0
+restr_cnt_sum_6,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_sum_6 noise",score_credit_history,0.0
+restr_cnt_sum_3,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_sum_3 noise",score_credit_history,0.0
 restr_max_cnt_12,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_cnt_12 noise",score_credit_history,0.0
 restr_max_cnt_6,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_cnt_6 noise",score_credit_history,0.0
 restr_max_cnt_3,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_cnt_3 noise",score_credit_history,0.0
 restr_max_max_12,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_max_12 noise",score_credit_history,0.0
 restr_max_max_3,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_max_3 noise",score_credit_history,0.0
 restr_max_sum_12,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_sum_12 noise",score_credit_history,0.0
-restr_max_sum_6,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_sum_6 noise",score_credit_history,0.0
-restr_max_sum_3,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_sum_3 noise",score_credit_history,0.0
-stage_code_2_cnt_12,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_cnt_12 noise",score_credit_history,0.0
-restr_cnt_max_12,credit_history,0.0,0.0,intermediate,"restr_cnt_max_12 noise, restr_cnt",score_credit_history,0.0
-txn_stock_020,transactions,0.0,0.0,source,,"txn_stock_020_w12, txn_stock_020_w6, score_transactions, txn_stock_020_w3",-0.0024182992056012154
-txn_stock_019,transactions,0.0,0.0,source,,"txn_stock_019_w3, score_transactions, txn_stock_019_w12, txn_stock_019_w6",-0.0014097366947680712
-txn_stock_018,transactions,0.0,0.0,source,,"txn_stock_018_w12, txn_stock_018_w6, score_transactions, txn_stock_018_w3",0.0
-txn_stock_016,transactions,0.0,0.0,source,,"txn_stock_016_w3, txn_stock_016_w6, txn_stock_016_w12, score_transactions",0.0
-txn_stock_014,transactions,0.0,0.0,source,,"txn_stock_014_w6, txn_stock_014_w3, score_transactions, txn_stock_014_w12",0.0
-txn_stock_013,transactions,0.0,0.0,source,,"txn_stock_013_w6, score_transactions, txn_stock_013_w3, txn_stock_013_w12",-0.0006488170474767685
-txn_stock_012,transactions,0.0,0.0,source,,"cash_gap_ratio, paidmoney_rel_ssud_zad_rub, txn_stock_012_w6, score_transactions, payment_coverage_ratio, txn_stock_012_w12",-0.005146628245711327
-txn_stock_011,transactions,0.0,0.0,source,,"cash_gap_ratio, paidmoney_rel_ssud_zad_rub, txn_stock_011_w12, payment_coverage_ratio, txn_stock_011_w3, score_transactions",0.003603793680667877
-txn_stock_010,transactions,0.0,0.0,source,,"payment_coverage_ratio, score_transactions, paidmoney_rel_ssud_zad_rub, txn_stock_010_w3, cash_gap_ratio, txn_stock_010_w6",-0.0013934969902038574
-txn_stock_009,transactions,0.0,0.0,source,,"cash_gap_ratio, txn_stock_009_w12, paidmoney_rel_ssud_zad_rub, payment_coverage_ratio, txn_stock_009_w6, score_transactions",-0.014941932633519173
-txn_stock_007,transactions,0.0,0.0,source,,"payment_coverage_ratio, txn_stock_007_w6, cash_gap_ratio, paidmoney_rel_ssud_zad_rub, score_transactions, txn_stock_007_w3",-0.007070545107126236
-txn_stock_006,transactions,0.0,0.0,source,,"txn_stock_006_w6, cash_gap_ratio, txn_stock_006_w3, score_transactions, payment_coverage_ratio, paidmoney_rel_ssud_zad_rub",0.0008119521662592888
-txn_stock_005,transactions,0.0,0.0,source,,"txn_stock_005_w6, paidmoney_rel_ssud_zad_rub, payment_coverage_ratio, txn_stock_005_w12, txn_stock_005_w3, score_transactions",-0.0023096688091754913
-overdue_cnt_cnt_6,credit_history,0.0,0.0,intermediate,"overdue_cnt_cnt_6 noise, overdue_cnt",score_credit_history,0.0
-txn_stock_003,transactions,0.0,0.0,source,,"cash_gap_ratio, txn_stock_003_w3, txn_stock_003_w12, score_transactions, paidmoney_rel_ssud_zad_rub, payment_coverage_ratio",0.011357768438756466
-txn_stock_002,transactions,0.0,0.0,source,,"cash_gap_ratio, paidmoney_rel_ssud_zad_rub, txn_stock_002_w12, txn_stock_002_w6, txn_stock_002_w3, score_transactions",-0.0030348384752869606
-txn_stock_001,transactions,0.0,0.0,source,,"paidmoney_rel_ssud_zad_rub, score_transactions, payment_coverage_ratio, txn_stock_001_w3, cash_gap_ratio, txn_stock_001_w6",0.0011763637885451317
+restr_cnt_cnt_12,credit_history,0.0,0.0,intermediate,"restr_cnt, restr_cnt_cnt_12 noise",score_credit_history,0.0
+txn_stock_022,transactions,0.0,0.0,source,,"txn_stock_022_w3, txn_stock_022_w12, txn_stock_022_w6, score_transactions",0.0
+txn_stock_021,transactions,0.0,0.0,source,,"txn_stock_021_w3, score_transactions, txn_stock_021_w6, txn_stock_021_w12",0.004560898523777723
+txn_stock_020,transactions,0.0,0.0,source,,"txn_stock_020_w12, txn_stock_020_w6, score_transactions, txn_stock_020_w3",-0.0018218676559627056
+txn_stock_019,transactions,0.0,0.0,source,,"txn_stock_019_w12, txn_stock_019_w3, score_transactions, txn_stock_019_w6",-0.0009769038297235966
+txn_stock_018,transactions,0.0,0.0,source,,"txn_stock_018_w12, txn_stock_018_w6, txn_stock_018_w3, score_transactions",0.0
+txn_stock_016,transactions,0.0,0.0,source,,"score_transactions, txn_stock_016_w3, txn_stock_016_w12, txn_stock_016_w6",0.0
+txn_stock_014,transactions,0.0,0.0,source,,"txn_stock_014_w3, txn_stock_014_w6, txn_stock_014_w12, score_transactions",0.0
+txn_stock_013,transactions,0.0,0.0,source,,"txn_stock_013_w12, txn_stock_013_w3, score_transactions, txn_stock_013_w6",-0.0025557857006788254
+txn_stock_012,transactions,0.0,0.0,source,,"paidmoney_rel_ssud_zad_rub, txn_stock_012_w3, payment_coverage_ratio, score_transactions, txn_stock_012_w12, txn_stock_012_w6",-0.0065009500831365585
+txn_stock_011,transactions,0.0,0.0,source,,"txn_stock_011_w6, txn_stock_011_w12, paidmoney_rel_ssud_zad_rub, payment_coverage_ratio, txn_stock_011_w3, score_transactions",0.0067468928173184395
+txn_stock_010,transactions,0.0,0.0,source,,"txn_stock_010_w12, score_transactions, txn_stock_010_w6, txn_stock_010_w3, payment_coverage_ratio, paidmoney_rel_ssud_zad_rub",-0.003855062648653984
+txn_stock_009,transactions,0.0,0.0,source,,"txn_stock_009_w12, score_transactions, txn_stock_009_w3, paidmoney_rel_ssud_zad_rub, txn_stock_009_w6, payment_coverage_ratio",-0.004571567755192518
+txn_stock_007,transactions,0.0,0.0,source,,"cash_gap_ratio, payment_coverage_ratio, paidmoney_rel_ssud_zad_rub, txn_stock_007_w3, txn_stock_007_w12, score_transactions",-0.0015063858591020107
+overdue_cnt_cnt_12,credit_history,0.0,0.0,intermediate,"overdue_cnt_cnt_12 noise, overdue_cnt",score_credit_history,0.0
+txn_stock_005,transactions,0.0,0.0,source,,"cash_gap_ratio, txn_stock_005_w6, paidmoney_rel_ssud_zad_rub, txn_stock_005_w12, txn_stock_005_w3, payment_coverage_ratio",-0.0037354789674282074
+txn_stock_004,transactions,0.0,0.0,source,,"txn_stock_004_w12, txn_stock_004_w6, score_transactions, payment_coverage_ratio, paidmoney_rel_ssud_zad_rub, cash_gap_ratio",0.0
+txn_stock_003,transactions,0.0,0.0,source,,"paidmoney_rel_ssud_zad_rub, cash_gap_ratio, txn_stock_003_w12, txn_stock_003_w6, score_transactions, payment_coverage_ratio",0.011396060697734356
+txn_stock_002,transactions,0.0,0.0,source,,"payment_coverage_ratio, txn_stock_002_w3, paidmoney_rel_ssud_zad_rub, txn_stock_002_w6, score_transactions, cash_gap_ratio",-0.00248349248431623
+txn_stock_001,transactions,0.0,0.0,source,,"score_transactions, payment_coverage_ratio, cash_gap_ratio, txn_stock_001_w6, paidmoney_rel_ssud_zad_rub, txn_stock_001_w12",0.00034525245428085327
 current_ratio,finance,0.0,0.0,source,,score_finance,0.0
 inquiry_cnt_12,credit_history,0.0,0.0,intermediate,"inquiry_cnt_12 noise, inquiry",score_credit_history,0.0
-inquiry_cnt_6,credit_history,0.0,0.0,intermediate,"inquiry_cnt_6 noise, inquiry",score_credit_history,0.0
 inquiry_cnt_3,credit_history,0.0,0.0,intermediate,"inquiry_cnt_3 noise, inquiry",score_credit_history,0.0
-inquiry_max_12,credit_history,0.0,0.0,intermediate,"inquiry_max_12 noise, inquiry",score_credit_history,0.0
-inquiry_max_6,credit_history,0.0,0.0,intermediate,"inquiry_max_6 noise, inquiry",score_credit_history,0.0
+inquiry_max_12,credit_history,0.0,0.0,intermediate,"inquiry, inquiry_max_12 noise",score_credit_history,0.0
+inquiry_max_6,credit_history,0.0,0.0,intermediate,"inquiry, inquiry_max_6 noise",score_credit_history,0.0
 inquiry_max_3,credit_history,0.0,0.0,intermediate,"inquiry_max_3 noise, inquiry",score_credit_history,0.0
 inquiry_sum_12,credit_history,0.0,0.0,intermediate,"inquiry_sum_12 noise, inquiry",score_credit_history,0.0
 inquiry_sum_6,credit_history,0.0,0.0,intermediate,"inquiry_sum_6 noise, inquiry",score_credit_history,0.0
 inquiry_sum_3,credit_history,0.0,0.0,intermediate,"inquiry_sum_3 noise, inquiry",score_credit_history,0.0
-overdue_cnt_cnt_12,credit_history,0.0,0.0,intermediate,"overdue_cnt_cnt_12 noise, overdue_cnt",score_credit_history,0.0
-txn_stock_004,transactions,0.0,0.0,source,,"score_transactions, txn_stock_004_w6, paidmoney_rel_ssud_zad_rub, txn_stock_004_w3, payment_coverage_ratio, txn_stock_004_w12",0.0008877688087522984
+txn_stock_006,transactions,0.0,0.0,source,,"txn_stock_006_w12, paidmoney_rel_ssud_zad_rub, score_transactions, payment_coverage_ratio, txn_stock_006_w6, txn_stock_006_w3",0.009076070040464401
+open_credit_cnt,credit_history,0.0,0.0,source,,score_credit_history,0.0
+current_overdue_amt,credit_history,0.0,0.0,source,,score_credit_history,0.0
+current_overdue_days,credit_history,0.0,0.0,source,,score_credit_history,0.0
 stage_code_3,credit_history,0.0,0.0,source,,score_credit_history,0.0
-stage_code_2,credit_history,0.0,0.0,source,,"stage_code_2_sum_3, stage_code_2_cnt_6, score_credit_history, stage_code_2_max_3, stage_code_2_sum_12, stage_code_2_cnt_3",0.0
+stage_code_2,credit_history,0.0,0.0,source,,"score_credit_history, stage_code_2_cnt_12, stage_code_2_max_6, stage_code_2_cnt_6, stage_code_2_cnt_3, stage_code_2_max_3",0.0
 fact_oper_amt,credit_history,0.0,0.0,source,,score_credit_history,0.0
-inquiry,credit_history,0.0,0.0,source,,"score_credit_history, inquiry_max_6, inquiry_cnt_3, inquiry_sum_3, inquiry_max_12, inquiry_sum_12",0.0
-overdue_cnt,credit_history,0.0,0.0,source,,"score_credit_history, overdue_cnt_cnt_12, overdue_cnt_max_12, overdue_cnt_sum_6, overdue_cnt_max_3, overdue_cnt_cnt_6",-0.0013508237898349762
-overdue_amt,credit_history,0.0,0.0,source,,"overdue_amt_sum_3, overdue_amt_max_3, overdue_amt_cnt_6, score_credit_history, overdue_amt_max_6, overdue_amt_cnt_3",-0.01581958308815956
-restr_max,credit_history,0.0,0.0,source,,"score_credit_history, restr_max_cnt_3, restr_max_sum_3, restr_max_max_12, restr_max_cnt_12, restr_max_sum_12",0.0
-days_of_delay,credit_history,0.0,0.0,source,,"days_of_delay_cnt_6, days_of_delay_max_12, days_of_delay_cnt_3, days_of_delay_sum_6, days_of_delay_cnt_12, days_of_delay_sum_3",0.0
-cnt_fact_oper,credit_history,0.0,0.0,source,,"score_credit_history, days_of_delay_sum_sum_6",-0.016413241624832153
+inquiry,credit_history,0.0,0.0,source,,"inquiry_max_6, inquiry_sum_6, inquiry_cnt_3, inquiry_cnt_12, inquiry_sum_12, inquiry_cnt_6",0.0008980212733149529
+overdue_cnt,credit_history,0.0,0.0,source,,"overdue_cnt_max_6, overdue_cnt_cnt_3, overdue_cnt_cnt_12, overdue_cnt_sum_6, overdue_cnt_cnt_6, overdue_cnt_max_3",-0.006243451964110136
+overdue_amt,credit_history,0.0,0.0,source,,"overdue_amt_sum_6, overdue_amt_sum_3, overdue_amt_cnt_6, overdue_amt_cnt_3, overdue_amt_max_3, overdue_amt_sum_12",-0.020451612770557404
+restr_cnt,credit_history,0.0,0.0,source,,"restr_cnt_cnt_6, restr_cnt_max_6, restr_cnt_cnt_3, restr_cnt_cnt_12, restr_cnt_sum_6, restr_cnt_max_12",0.0
+restr_max,credit_history,0.0,0.0,source,,"restr_max_cnt_3, restr_max_max_6, restr_max_cnt_6, restr_max_max_3, restr_max_sum_6, restr_max_sum_3",0.0
+days_of_delay,credit_history,0.0,0.0,source,,"days_of_delay_sum_6, days_of_delay_sum_3, days_of_delay_cnt_6, days_of_delay_cnt_12, days_of_delay_cnt_3, days_of_delay_sum_12",0.0018260423094034195
 restr_max_12,credit_history,0.0,0.0,intermediate,"restr_max_3, restr_max_12 noise",score_credit_history,0.0
-restr_max_3,credit_history,0.0,0.0,intermediate,"restr_flag, restr_max_3 noise","restr_max_12, score_credit_history",0.0
-stage_code_1_sum_6,credit_history,0.0,0.0,intermediate,"stage_code_1, stage_code_1_sum_6 noise",score_credit_history,0.0
-is_fzn_risk_segm,claims,0.0,0.0,source,,"prvsn_rate_1, worst_status, score_client_environment, score_claims, score_finance, claims_amt_open",0.0
-stage_code_2_cnt_6,credit_history,0.0,0.0,intermediate,"stage_code_2_cnt_6 noise, stage_code_2",score_credit_history,0.0
+restr_max_sum_6,credit_history,0.0,0.0,intermediate,"restr_max_sum_6 noise, restr_max",score_credit_history,0.0
+is_fzn_risk_segm,claims,0.0,0.0,source,,"score_finance, score_credit_history, affiliated_npl_cnt, npl_hist_flag, prvsn_rate_1, cash_gap_ratio",0.0
+clm_aux_015,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_015 noise",score_claims,0.0
 clm_aux_012,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_012 noise",score_claims,0.0
-clm_aux_011,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_011 noise",score_claims,0.0
+clm_aux_011,claims,0.0,0.0,intermediate,"clm_aux_011 noise, claims_amt_open",score_claims,0.0
 clm_aux_010,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_010 noise",score_claims,0.0
-clm_aux_006,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_006 noise",score_claims,0.0
+clm_aux_008,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_008 noise",score_claims,0.0
 clm_aux_005,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_005 noise",score_claims,0.0
+clm_aux_003,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_003 noise",score_claims,0.0
 clm_aux_001,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_001 noise",score_claims,0.0
-claims_cnt_sum_12,claims,0.0,0.0,source,,score_claims,0.0
 claims_cnt_sum_6,claims,0.0,0.0,source,,score_claims,0.0
 claims_cnt_sum_3,claims,0.0,0.0,source,,score_claims,0.0
 claims_amt_cnt_12,claims,0.0,0.0,source,,score_claims,0.0
 claims_amt_cnt_6,claims,0.0,0.0,source,,score_claims,0.0
-claims_amt_sum_12,claims,0.0,0.0,source,,score_claims,0.0
-claim_age_avg,claims,0.0,0.0,source,,score_claims,0.0
-claims_cnt_closed,claims,0.0,0.0,source,,score_claims,0.0
-clm_aux_015,claims,0.0,0.0,intermediate,"claims_amt_open, clm_aux_015 noise",score_claims,0.0
-stage_code_2_cnt_3,credit_history,0.0,0.0,intermediate,"stage_code_2_cnt_3 noise, stage_code_2",score_credit_history,0.0
-stage_code_2_max_12,credit_history,0.0,0.0,intermediate,"stage_code_2_max_12 noise, stage_code_2",score_credit_history,0.0
+claims_amt_max_3,claims,0.0,0.0,source,,score_claims,0.0
+restr_max_3,credit_history,0.0,0.0,intermediate,"restr_max_3 noise, restr_flag","restr_max_12, score_credit_history",0.0
+restr_max_sum_3,credit_history,0.0,0.0,intermediate,"restr_max, restr_max_sum_3 noise",score_credit_history,0.0
+stage_code_2_cnt_12,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_cnt_12 noise",score_credit_history,0.0
+stage_code_2_cnt_6,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_cnt_6 noise",score_credit_history,0.0
+stage_code_2_cnt_3,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_cnt_3 noise",score_credit_history,0.0
+stage_code_2_max_12,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_max_12 noise",score_credit_history,0.0
 stage_code_2_max_6,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_max_6 noise",score_credit_history,0.0
 stage_code_2_max_3,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_max_3 noise",score_credit_history,0.0
 stage_code_2_sum_12,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_sum_12 noise",score_credit_history,0.0
 stage_code_2_sum_6,credit_history,0.0,0.0,intermediate,"stage_code_2_sum_6 noise, stage_code_2",score_credit_history,0.0
 stage_code_2_sum_3,credit_history,0.0,0.0,intermediate,"stage_code_2, stage_code_2_sum_3 noise",score_credit_history,0.0
-stage_code_1_cnt_12,credit_history,0.0,0.0,intermediate,"stage_code_1_cnt_12 noise, stage_code_1",score_credit_history,0.0
+stage_code_1_cnt_12,credit_history,0.0,0.0,intermediate,"stage_code_1, stage_code_1_cnt_12 noise",score_credit_history,0.0
 stage_code_1_cnt_6,credit_history,0.0,0.0,intermediate,"stage_code_1, stage_code_1_cnt_6 noise",score_credit_history,0.0
-stage_code_1_max_12,credit_history,0.0,0.0,intermediate,"stage_code_1, stage_code_1_max_12 noise",score_credit_history,0.0
-stage_code_1_sum_3,credit_history,0.0,0.0,intermediate,"stage_code_1_sum_3 noise, stage_code_1",score_credit_history,0.0
+stage_code_1_cnt_3,credit_history,0.0,0.0,intermediate,"stage_code_1, stage_code_1_cnt_3 noise",score_credit_history,0.0
+closed_credit_cnt,credit_history,0.0,0.0,source,,score_credit_history,0.0
 days_of_delay_cnt_12,credit_history,0.0,0.0,intermediate,"days_of_delay, days_of_delay_cnt_12 noise",score_credit_history,0.0
-days_of_delay_cnt_6,credit_history,0.0,0.0,intermediate,"days_of_delay, days_of_delay_cnt_6 noise",score_credit_history,0.0
-days_of_delay_cnt_3,credit_history,0.0,0.0,intermediate,"days_of_delay_cnt_3 noise, days_of_delay",score_credit_history,0.0
-current_overdue_days,credit_history,0.0,0.0,source,,score_credit_history,0.0
-days_of_delay_max_6,credit_history,0.0,0.0,intermediate,"days_of_delay, days_of_delay_max_6 noise",score_credit_history,0.0
-days_of_delay_sum_12,credit_history,0.0,0.0,intermediate,"days_of_delay, days_of_delay_sum_12 noise",score_credit_history,0.0
+days_of_delay_cnt_6,credit_history,0.0,0.0,intermediate,"days_of_delay_cnt_6 noise, days_of_delay",score_credit_history,0.0
+days_of_delay_cnt_3,credit_history,0.0,0.0,intermediate,"days_of_delay, days_of_delay_cnt_3 noise",score_credit_history,0.0
+days_of_delay_max_12,credit_history,0.0,0.0,intermediate,"days_of_delay_max_12 noise, days_of_delay",score_credit_history,0.0
+days_of_delay_max_6,credit_history,0.0,0.0,intermediate,"days_of_delay_max_6 noise, days_of_delay",score_credit_history,0.0
+days_of_delay_sum_12,credit_history,0.0,0.0,intermediate,"days_of_delay_sum_12 noise, days_of_delay",score_credit_history,0.0
 days_of_delay_sum_6,credit_history,0.0,0.0,intermediate,"days_of_delay, days_of_delay_sum_6 noise",score_credit_history,0.0
 days_of_delay_sum_3,credit_history,0.0,0.0,intermediate,"days_of_delay, days_of_delay_sum_3 noise",score_credit_history,0.0
 paidmoney_hist_share,credit_history,0.0,0.0,source,,score_credit_history,0.0
-restr_flag,credit_history,0.0,0.0,source,,"score_credit_history, restr_max_3",0.0
+restr_flag,credit_history,0.0,0.0,source,,"restr_max_3, score_credit_history",0.0
 npl_hist_flag,credit_history,0.0,0.0,intermediate,"npl_hist_flag noise, is_fzn_risk_segm",score_credit_history,0.0
 inquiry_cnt,credit_history,0.0,0.0,source,,score_credit_history,0.0
-worst_status,credit_history,0.0,0.0,intermediate,"worst_status noise, is_fzn_risk_segm","score_credit_history, claims_amt_open, court_risk_flag",0.0
 utilization,credit_history,0.0,0.0,source,,score_credit_history,0.0
 credit_limit,credit_history,0.0,0.0,source,,score_credit_history,0.0
-closed_credit_cnt,credit_history,0.0,0.0,source,,score_credit_history,0.0
-open_credit_cnt,credit_history,0.0,0.0,source,,score_credit_history,0.0
-current_overdue_amt,credit_history,0.0,0.0,source,,score_credit_history,0.0
-days_of_delay_max_12,credit_history,0.0,0.0,intermediate,"days_of_delay_max_12 noise, days_of_delay",score_credit_history,0.0
+stage_code_1_sum_3,credit_history,0.0,0.0,intermediate,"stage_code_1, stage_code_1_sum_3 noise",score_credit_history,0.0
