@@ -1443,7 +1443,11 @@ def create_linear_f(parents, m, **kwargs):
     kwargs: keyword args that applies to the predict function
     '''
     def f_(*args):
-        return m(np.vstack(args).T)
+        import warnings
+        X = np.vstack(args).T
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            return m(X)
 
     return f_
 

@@ -216,7 +216,11 @@ def conservation_errors(cf, stacking: StackingResult, fg: pd.DataFrame,
             _mean_credit(cf.edge_credit.get(name2node[f], {}).get(score, 0), idx)
             for f in spec.features
         )
-        feat_gaps.append(abs(feat_sum - cred_st))
+        incoming = 0.0
+        for src, dests in cf.edge_credit.items():
+            if score in dests:
+                incoming += _mean_credit(dests[score], idx)
+        feat_gaps.append(abs(incoming - cred_st))
     extra = 0.0
     for feat in stacking.meta_features:
         if feat.startswith("score_"):
