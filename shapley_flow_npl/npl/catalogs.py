@@ -75,7 +75,7 @@ def all_feature_names():
     """Уникальные L1-признаки из ``npl_modules`` (без pad_feat).
 
     Returns:
-        list of str: 522 имени на полном каталоге.
+        list of str: 506 уникальных L1 на полном каталоге.
     """
     return all_unique()
 

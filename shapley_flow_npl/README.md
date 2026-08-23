@@ -33,7 +33,7 @@ PYTHONPATH=. python -u scripts/run_full_sf.py
 | `KERNEL_NSAMPLES` | 2048 | coalitions KernelSHAP |
 | `SAVE_RANKINGS` | 8 | сколько клиентов писать в подробные CSV |
 | `SKIP_KERNEL` | 0 | `1` — не считать KernelSHAP |
-| `SMOKE` | 0 | `1` — короткий прогон (nruns=1, n_fg=2, N=400) |
+| `SMOKE` | 0 | `1` — короткий прогон (nruns=1, n_fg=2, N=400), вывод в `artifacts/smoke/` |
 
 Ожидаемое время полного прогона: Shapley Flow порядка **1 минуты** на 530 узлах при `NRUNS=8`; KernelSHAP на 1000 клиентах — порядка **10–20 минут**.
 

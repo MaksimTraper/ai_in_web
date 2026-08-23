@@ -35,13 +35,15 @@
 
 ## Цифры графа (каталог)
 
-- L1-признаки: **522** уникальных (сумма модулей 526, `is_fzn_risk_segm` в пяти доменах).
+- L1-признаки: **506** уникальных (`all_feature_names()`; сумма L1-модулей 510,
+  `is_fzn_risk_segm` в пяти доменах). 522 в `npl_modules/NOTES.md` — это
+  уникальные имена L1+meta.
 - Meta: 16 (`*_pred_0-90` / `*_pred_90-180`, zone).
-- Узлы стекинга: +6 `score_*` + `score_meta` + цель ≈ **530**.
+- Узлы стекинга: 506 + 16 + 6 `score_*` + `score_meta` + цель = **530**.
 - Рёбра `merge_all_causal_links`: **795** уникальных пар (intra + cross).
-- После `build_stacking_graph` рёбер больше (~953): плюс `feature → score_*`,
-  `score_* → score_meta`, `score_meta → NPL_5+`.
-- DAG: да. Рёбра «длинное окно → короткое»: нет.
+- После `build_stacking_graph`: **1313** рёбер
+  (`sum(len(n.args))` = 795 экспертных + 510 `feature→score_*` + входы меты + цель).
+- Источники: **78**. DAG: да. `reverse_time_violations`: `[]`.
 
 ## Как гонять Shapley Flow
 
@@ -68,16 +70,34 @@ cd shapley_flow_npl
 SMOKE=1 SKIP_KERNEL=1 PYTHONPATH=. python -u scripts/run_full_sf.py
 ```
 
+Smoke пишет CSV/JSON в `artifacts/smoke/`, полный прогон — в `artifacts/`
+(каталог полного прогона smoke не затирает).
+
 Параметры smoke: `N=400`, `NRUNS=1`, `N_FG=2`, `SEED=7`, KernelSHAP выключен.
 Критерий — **Shapley Flow**, не сравнение с KernelSHAP/ASV.
+Прогон: `GraphExplainer.shap_values` реально отработал (`bruteforce sampling` 1/1, 61.5 с).
 
-Результаты (заполняются после прогона, см. секцию ниже после smoke):
+| проверка | факт |
+|----------|------|
+| `is_dag` | **True** |
+| `reverse_time_violations` | **[]** |
+| L1 / expert edges | 506 / 795 |
+| graph nodes / edges / sources | **530 / 1313 / 78** |
+| stacking `auc_meta` (N=400) | 0.794 |
+| `CreditFlow` | да; матрица SF shape `(2, 506)` |
+| `sf_ranking_table` | непустой (см. head ниже) |
+| conservation client0 | `pred_fg=0.7783`, `pred_bg=0.0624`, `delta=0.7159`, `credit_meta_to_target=0.7159`, `sum_score_to_meta=0.7159`, **`gap_delta=-2e-8`**, **`gap_meta=0.0`**, `max_feat_score_gap=1e-8` |
+| recovery@15 mean (n_fg=2) | precision=**0.100**, recall=**0.100** (скромно; на полном N=3000 / n_fg=1000 SF recall был 0.363) |
+| KernelSHAP | пропущен (`SKIP_KERNEL=1`) |
 
-| проверка | ожидание | факт |
-|----------|----------|------|
-| `is_dag` | True | *pending smoke* |
-| `reverse_time_violations` | `[]` | *pending smoke* |
-| graph nodes / edges / sources | ~530 / ~953 / корни DAG | *pending smoke* |
-| `CreditFlow` / `sf_ranking_table` | непустой рейтинг | *pending smoke* |
-| conservation `gap_delta`, `gap_meta` | не огромные (~1e-8 на полном прогоне) | *pending smoke* |
-| recovery@15 vs `DRIVERS` | честно задокументировать; на smoke может быть скромный recall | *pending smoke* |
+Рейтинг SF client0 (y=1, pred=0.534), head:
+
+1. `penalties_D_rel_revenue_cur` (transactions, −0.327)
+2. `dt_weighed_is_black_zone_max` (client_environment, −0.202)
+3. `count_cart_2_db_rel_appg_sum_1` (transactions, −0.199)
+4. `dt_cnt_fact_oper_mean` (client_environment, −0.189)
+5. `is_fzn_risk_segm` (client_environment, +0.186) — драйвер, source
+
+Hits@15 client0: `is_fzn_risk_segm` (precision/recall 0.133). Client1 (y=0): `paidmoney_rel_ssud_zad_rub` в top-15 (сток-драйвер), recall 0.067.
+
+Честно: на двух smoke-клиентах recall драйверов низкий — модель на N=400 слабее (AUC 0.79 vs 0.90 на полном), nruns=1. Conservation и DAG выглядят здраво. На полном прогоне (уже в PR, `artifacts/summary.json`) SF recovery@15 = 0.363 при conservation ~1e-8.

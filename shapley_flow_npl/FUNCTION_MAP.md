@@ -36,6 +36,10 @@
 
 Сборка: `npl_modules.merge_all_causal_links()` → `npl.causal.causal_edges()`.
 
+Счётчики (проверено `all_feature_names` / `build_stacking_graph`):
+L1 **506** уникальных, meta 16, узлов стекинга **530**, экспертных рёбер **795**,
+рёбер графа **1313**, источников **78**. DAG, `reverse_time_violations=[]`.
+
 Shared-узел: `is_fzn_risk_segm`. Meta не входит в L1: горизонты `*_pred_0-90` / `*_pred_90-180` и `zone`.
 
 `npl_modules` импортирует `CausalLinks` из локального `_causal_links.py`, чтобы каталог грузился без xgboost.

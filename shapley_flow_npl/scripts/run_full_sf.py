@@ -84,7 +84,7 @@ def main() -> None:
     kernel_ns = int(os.environ.get("KERNEL_NSAMPLES", "256" if smoke else "2048"))
     skip_kernel = os.environ.get("SKIP_KERNEL", "0") == "1"
     save_rankings = int(os.environ.get("SAVE_RANKINGS", "2" if smoke else "8"))
-    out_dir = ROOT / "artifacts"
+    out_dir = ROOT / "artifacts" / "smoke" if smoke else ROOT / "artifacts"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     log(f"=== NPL full SF  N={n} seed={seed} nruns={nruns} n_fg={n_fg} "
