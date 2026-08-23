@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Full-graph NPL stacking + Shapley Flow harness.
+"""Полный прогон NPL stacking + Shapley Flow.
 
-530 nodes (522 features + scores + NPL_5+). Default: nruns=8, n_fg=1000.
-Compares SF, ASV, KernelSHAP and TreeSHAP×meta on the same foreground.
-Detailed per-client CSVs are written only for the first SAVE_RANKINGS clients.
+530 узлов. Сравнивает SF, ASV, KernelSHAP и TreeSHAP×meta на одном
+foreground. Env: N, SEED, NRUNS, N_FG, KERNEL_NSAMPLES, SKIP_KERNEL, SMOKE.
 """
-from __future__ import annotations
-
+from typing import Any, Dict, List, Optional, Set, Tuple
 import json
 import os
 import sys
@@ -55,10 +53,12 @@ from npl.synthetic import generate_dataset  # noqa: E402
 
 
 def log(msg: str) -> None:
+    """Печать с flush — прогресс не буферизуется в пайпах."""
     print(msg, flush=True)
 
 
 def _attach_clients(rec: pd.DataFrame, method: str, fg_idx, y, pred) -> pd.DataFrame:
+    """К recovery добавить method, id клиента, y и pred."""
     out = rec.copy()
     out.insert(0, "method", method)
     out.insert(1, "client", np.asarray(fg_idx))
@@ -67,11 +67,13 @@ def _attach_clients(rec: pd.DataFrame, method: str, fg_idx, y, pred) -> pd.DataF
     return out
 
 
-def _top1_counts(series: pd.Series, n: int) -> dict[str, int]:
+def _top1_counts(series: pd.Series, n: int) -> Dict[str, int]:
+    """Частоты top-1 (для stability в summary.json)."""
     return {str(k): int(v) for k, v in series.value_counts().head(n).items()}
 
 
 def main() -> None:
+    """Синтетика -> стекинг -> граф -> SF/ASV/TreeSHAP/Kernel -> артефакты."""
     smoke = os.environ.get("SMOKE", "0") == "1"
     n = int(os.environ.get("N", "400" if smoke else "3000"))
     seed = int(os.environ.get("SEED", "7"))

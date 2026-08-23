@@ -26,15 +26,14 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 
 class GraphIterator:
-    '''
-    iterator for nodes in a graph
-    '''
+    '''Итератор по ``graph.nodes``. Чтобы работал ``for node in graph``.'''
     def __init__(self, graph):
+        '''Запомнить граф и обнулить индекс.'''
         self._graph = graph
         self._index = 0 # keep track of current index
 
     def __next__(self):
-        '''returns next node'''
+        '''Следующий ``Node`` либо ``StopIteration``.'''
         if self._index < len(self._graph):
             result = self._graph.nodes[self._index]
             self._index += 1
@@ -44,16 +43,20 @@ class GraphIterator:
         raise StopIteration
 
 class CausalLinks:
-    '''
-    a class to store causal links: both cause and effect are names of features
+    '''Причинно-следственные связи: причина и следствие — *имена* фичей.
+
+    Объекты ``Node`` появятся в ``Graph.add_links``. Удобно описать DAG
+    до создания графа.
     '''
     def __init__(self):
+        '''Пустой список троек ``(causes, effects, models)``.'''
         self.items = []
 
     def add_causes_effects(self, causes, effects, models=[]):
-        '''
-        each model in models assumes can be run with model() to get output
-        see create_xgboost_f as to how to prepare a model
+        '''Добавить рёбра causes -> effects.
+
+        ``models[i]`` — ``f(*parents)`` для i-го эффекта. Пустой models:
+        f доучит ``Graph.fit_missing_links``. См. ``create_xgboost_f``.
         '''
         if not isinstance(causes, list):
             causes = [causes]
@@ -68,20 +71,16 @@ class CausalLinks:
         self.items.append((causes, effects, models))
     
 class Graph:
-    '''list of nodes'''
+    '''DAG из ``Node``. Источники без ``args``, остальные считают ``f(*args)``.
+
+    ``baseline_sampler`` / ``target_sampler``: имя -> lambda (фон и факт).
+    '''
     def __init__(self, nodes, baseline_sampler={}, target_sampler={},
                  display_translator={}):
-        '''
-        nodes: sequence of Node object
-        baseline_sampler: {name: (lambda: val)} where name
-                          point to a node in nodes
-        target_sampler: {name: (lambda: val)} where name 
-                        point to a node in nodes
-                        gives the current value
-                        of the explanation instance; it can be
-                        stochastic when noise of target is not observed
-        display_translator: {name: lamda val: translated val}
-                            translate value to human readable
+        '''nodes: последовательность Node.
+        baseline_sampler: {имя: lambda -> фон}.
+        target_sampler: {имя: lambda -> факт}.
+        display_translator: {имя: lambda val -> как показать}.
         '''
         self.nodes = list(set(nodes))
         self.baseline_sampler = baseline_sampler
@@ -91,17 +90,18 @@ class Graph:
             self.display_translator[k] = v
 
     def __len__(self):
+        '''Число узлов.'''
         return len(self.nodes)
 
     def __iter__(self):
+        '''``GraphIterator`` по узлам.'''
         return GraphIterator(self)
 
     def add_links(self, links):
-        '''
-        links: CausalLinks object
-        
-        a helper function to build the graph, functions can be fitted later
-        with self.fit_missing_links(X)
+        '''Разобрать CausalLinks: проставить args/children и повесить f.
+
+        Порядок родителей = порядок causes. Если models нет, e.f = None
+        и его доучит fit_missing_links. Граф обязан остаться DAG.
         '''
         # assert isinstance(links, CausalLinks), f"links must of type {CausalLinks}"
         for causes, effects, models in links.items:
@@ -131,13 +131,10 @@ class Graph:
         assert check_DAG(self), "not a dag anymore"
 
     def fit_missing_links(self, X, method='xgboost'):
-        '''
-        X is assumed to be a dataframe
+        '''Узлы с родителями без f: обучить linear или xgboost по DataFrame X.
 
-        the columns of X should contain features of nodes that haven't been fit
-        this function fit those links with an xgboost model
-
-        method: linear or xgboost
+        На NPL структурные рёбра фича->фича линейные; f скоров потом
+        возвращают на XGB, чтобы линейка их не затёрла.
         '''
 
         nodes_to_learn = [n for n in self.nodes \
@@ -185,9 +182,7 @@ class Graph:
                 node.f = create_linear_f([a.name for a in node.args], m.predict)
                 
     def to_graphviz(self, rankdir="BT"):
-        '''
-        convert to graphviz format
-        '''
+        '''pygraphviz-граф для картинки.'''
         from pygraphviz import AGraph
         G = AGraph(directed=True, rankdir=rankdir)
         for node1 in topo_sort(self.nodes):
@@ -202,22 +197,15 @@ class Graph:
         return G
 
     def draw(self, rankdir="BT"):
-        '''
-        requires in ipython notebook environment
-        '''
+        '''Нарисовать DAG в ноутбуке.'''
         viz_graph(self.to_graphviz(rankdir=rankdir))
 
     def add_node(self, node):
-        '''
-        add a node to nodes
-        '''
+        '''Добавить узел в self.nodes.'''
         self.nodes.append(node)
 
     def sample(self, sampler, name):
-        '''
-        sample from a sampler
-        if the sampled data is not an iterable, make it so
-        '''
+        '''Вызвать sampler[name](); скаляр завернуть в np.array.'''
         # later: prefetch this and also just reuse the same bg for
         # all targets
         s = sampler[name]()
@@ -229,10 +217,7 @@ class Graph:
         return np.array(s)
 
     def sample_all(self, sampler):
-        '''
-        sampler could be baseline sampler or target sampler
-        return {name: val} where val is a numpy array
-        '''
+        '''{имя: значение} по всем ключам sampler.'''
         d = {}
         for name in sampler:
             d[name] = self.sample(sampler, name)
@@ -240,6 +225,11 @@ class Graph:
 
     def reset(self):
 
+        '''Проставить baseline/target вдоль топологии и выключить все рёбра.
+
+        Источники из sampler; остальные f(*родителей). Ровно один
+        is_target_node.
+        '''
         assert check_unique_node_names(self), "node names not unique"
         
         baseline_values = self.sample_all(self.baseline_sampler)
@@ -265,26 +255,19 @@ class Graph:
         assert n_targets == 1, f"{n_targets} target node, need 1"
 
 class Node:
-    '''models feature node as a computing function'''
+    '''Узел DAG: имя, f, родители args, дети children.
+
+    target/baseline — факт и фон. Источник: args == [].
+    is_target_node — сток, который объясняем (NPL_5+).
+    '''
     def __init__(self, name, f=None, args=[],
                  is_target_node=False, is_noise_node=False,
                  is_dummy_node=False,
                  is_categorical=False):
-        '''
-        name: name of the node
-        f: functional form of this variable on other variables
-        args: arguments node, predessors of the node
-        children: children of the node
-        target: current value
-        baseline: baseline value
-        is_target_node: is this node to explain
-        is_noise_node: is this node a noise node
-        is_dummy_node: is this a dummy node 
-                       a dummy node is a node that has one parent and
-                       one children that shouldn't be drawn
-                       but are in place to support multigraph and
-                       graph folding
-        is_categorical: is the variable categorical
+        '''name: уникальное имя.
+        f: как считать по родителям; None = доучить позже.
+        args: список родительских Node.
+        is_target_node / is_noise_node / is_dummy_node / is_categorical.
         '''
         self.name = name
         self.f = f
@@ -304,6 +287,7 @@ class Node:
         self.children = [] # inferred from args
         
     def set_baseline_target(self, baseline, target):
+        '''Записать фон и факт, val сбросить на baseline.'''
         self.target = target
         self.baseline = baseline
 
@@ -313,36 +297,36 @@ class Node:
         self.from_node = None
 
     def add_arg(self, node):
-        '''add predecessor, allow multi edge'''
+        '''Добавить родителя и прописать child у него.'''
         self.args.append(node)
         node.children.append(self)            
         
     def __repr__(self):
+        '''Имя узла.'''
         return self.name
 
 class FlowDefaultDict(defaultdict):
-    '''
-    used to hold custom attribute
-    '''
+    '''defaultdict с доп. атрибутами (прогоны для CI).'''
     pass
 
 class CreditFlow:
-    ''' the main algorithm to get a flow of information '''
+    '''Shapley Flow: кредит на *рёбрах* DAG, не на вершинах.
+
+    Сэмплируются допустимые таймлайны (сначала источники) и перестановки
+    детей. edge_credit[src][dst] — вклад ребра в Δ предсказания.
+    ASV — свёртка потока только на источники (стоки = 0).
+    '''
     def __init__(self, graph, verbose=False, nruns=10,
                  visualize=False, fold_noise=True,
                  silent=False, rankdir="TB", show_CI=False):
-        ''' 
-        graph: causal graph to explain
-        verbose: whether to print out decision process        
-        nruns: number of sampled valid timelines and permutations
-               if negative, will compute exactly
-        visualize: whether to visualize the graph build process, 
-                   need to be verbose
-        fold_noise: whether to show noise node as a point
-        silent: if true, overwrite visualize and verbose to False
-                and does not show progress bar
-        show_CI: whether to show confidence interval per
-                 https://link.springer.com/chapter/10.1007/978-3-030-57321-8_2
+        '''graph: DAG.
+        verbose: печатать решения.
+        nruns: число таймлайнов; < 0 — точный перебор.
+        visualize: анимация (нужен verbose).
+        fold_noise: прятать noise-узлы.
+        silent: выключить verbose/visualize и прогресс.
+        show_CI: доверительные интервалы по прогонам.
+        rankdir: ориентация картинки.
         '''
         # compute once to avoid compute again
         self.sorted_nodes = topo_sort(graph)
@@ -366,11 +350,7 @@ class CreditFlow:
 
     def draw(self, idx=-1, max_display=None, format_str="{:.2f}",
              edge_credit=None, show_fg_val=True):
-        '''
-        assumes using ipython notebook
-        idx: the index of target to visualize, if negative assumes sum,
-             if an iterable, assumes sum over the list of values
-        '''
+        '''Нарисовать поток кредита. idx < 0 — агрегат по клиентам.'''
         if edge_credit is None:
             edge_credit= self.edge_credit
         dot = self.credit2dot(edge_credit,
@@ -384,6 +364,11 @@ class CreditFlow:
     def get_asv_edge_credit(self, idx=-1, aggregate=True):
         # duplicated code with draw_asv, refactor later
         # aggregate whether show 1 number for asv credit
+        '''ASV: складываем поток только с источников в цель.
+
+        Промежуточные/стоки = 0 по построению.
+        idx: клиент или агрегат; aggregate=True — одно число на источник.
+        '''
         flow_credit = self.edge_credit
         edge_credit = defaultdict(lambda: defaultdict(int))
         target_node = [node for node in self.graph if node.is_target_node][0]
@@ -420,12 +405,7 @@ class CreditFlow:
     
     def draw_asv(self, idx=-1, max_display=None, format_str="{:.2f}",
                  flow_credit=None, show_fg_val=True):
-        '''
-        asv view only shows impact of source features
-        assumes using ipython notebook
-        idx: the index of target to visualize, if negative assumes sum,
-             if an iterable, assumes sum over the list of values
-        '''
+        '''Картинка ASV (источники -> цель).'''
         if flow_credit is None:
             flow_credit = self.edge_credit
 
@@ -490,9 +470,7 @@ class CreditFlow:
         return G
         
     def viz_graph_init(self, graph):
-        '''
-        initialize self.dot with the graph structure
-        '''
+        '''Инициализировать pygraphviz-чертёж структуры.'''
         from pygraphviz import AGraph
         self.rankdir = self.rankdir if hasattr(self, "rankdir") else "TB"
         dot = AGraph(directed=True, rankdir=self.rankdir)
@@ -507,12 +485,13 @@ class CreditFlow:
         viz_graph(self.dot)
 
     def reset(self):
-        '''reset the graph and initialize the visualization'''
+        '''Сбросить граф к фону и заново инициализировать viz.'''
         self.graph.reset()
         if self.visualize:
             self.viz_graph_init(self.graph)
 
     def credit(self, node, val):
+        '''Начислить val на ребро from_node -> node и рекурсивно вверх.'''
         if node is None or node.from_node is None:
             return
 
@@ -538,9 +517,7 @@ class CreditFlow:
 
     
     def dfs(self, node):
-        '''
-        method consistent with distributed edge axioms
-        '''
+        '''Distributed-обход: включили ребро, пересчитали ребёнка, вглубь.'''
         if node.is_target_node:
             self.credit(node, node.val - node.last_val)
             return
@@ -580,10 +557,7 @@ class CreditFlow:
             self.dfs(c)
 
     def dfs_set(self, node, update_root=None):
-        '''
-        the most up to date implementation
-        update_root: root node needing update
-        '''
+        '''Path/set-обход: копит update_root и пачкой пересчитывает хвост.'''
         if node.is_target_node:
             # evaluate all the changes due to newly opened edges
             if self.verbose:
@@ -663,9 +637,7 @@ class CreditFlow:
             update_root = None # already updated upstream nodes
 
     def run_bruteforce_sampling_set(self):
-        '''
-        run shap flow algorithm to fairly allocate credit
-        '''
+        '''MC path-версий: случайный порядок источников, dfs_set.'''
         # random sample valid timelines
         sources = get_source_nodes(self.graph)
         if self.silent:
@@ -716,10 +688,7 @@ class CreditFlow:
                 v[node2] = v[node2] / self.nruns
     
     def run_bruteforce_sampling(self):
-        '''
-        run shap flow algorithm to fairly allocate credit for distributed edge
-        axioms
-        '''
+        '''MC distributed-версий: случайный порядок, dfs.'''
         sources = get_source_nodes(self.graph)
         # random sample valid timelines
         if self.silent:
@@ -770,11 +739,11 @@ class CreditFlow:
                 v[node2] = v[node2] / self.nruns
 
     def run(self, method='bruteforce_sampling', len_bg=1, method_type="distributed"):
-        '''
-        run shapley flow algorithm
-        method: different method to run the approach
-        len_bg: number of background samples, default to 1
-        method_type: edge, path, or distributed (see my overleaf writeup)
+        '''Запуск Shapley Flow.
+
+        method: bruteforce_sampling или divide_and_conquer.
+        method_type: distributed (ребро) или path.
+        len_bg: размер фона для divide_and_conquer.
         '''
         assert method_type in ["path", "distributed"], "currently only support path and distributed in run"
         
@@ -801,6 +770,7 @@ class CreditFlow:
             assert False, f"unknown method: {method}"
     
     def print_credit(self, edge_credit=None):
+        '''Печать edge_credit в консоль.'''
         if edge_credit is None: edge_credit = self.edge_credit
         for node1, d in edge_credit.items():
             for node2, val in d.items():
@@ -809,11 +779,7 @@ class CreditFlow:
 
     def credit2dot_pygraphviz(self, edge_credit, format_str, idx=-1,
                               max_display=None, show_fg_val=True):
-        '''
-        pygraphviz version of credit2dot
-
-        idx: the index of target to visualize, if negative assumes sum
-        '''
+        '''pygraphviz-картинка из агрегированного edge_credit.'''
         from pygraphviz import AGraph        
         self.rankdir = self.rankdir if hasattr(self, "rankdir") else "TB"
         G = AGraph(directed=True, rankdir=self.rankdir)
@@ -917,17 +883,7 @@ class CreditFlow:
     def credit2dot(self, raw_edge_credit,
                    format_str="{:.2f}", idx=-1,
                    max_display=None, show_fg_val=True):
-        '''
-        convert the graph to pydot graph for visualization
-        e.g.:
-        G = cf.credit2dot()
-        viz_graph(G)
-
-        raw_edge_credit: edge_credit with potentiall multi edges
-        idx: the index of target to visualize, if negative assumes sum,
-             if an iterable, assumes sum over the list of values
-        max_display: max number of edges attribution to display
-        '''
+        '''Схлопнуть dummy-рёбра и отдать credit2dot_pygraphviz.'''
         if type(raw_edge_credit) == FlowDefaultDict and self.show_CI:
             edge_credit = FlowDefaultDict(lambda: FlowDefaultDict(int))
             edge_credit.ecs = [defaultdict(lambda: defaultdict(int)) for _ in \
@@ -993,13 +949,13 @@ class CreditFlow:
 
 class GraphExplainer:
 
+    '''Обёртка: фон bg (DataFrame) + shap_values(fg) -> CreditFlow.
+
+    Сэмплеры фона/факта пишутся в Graph; при расхождении f и наблюдения
+    добавляется noise-узел. Один ряд фона.
+    '''
     def __init__(self, graph, bg, nruns=100, silent=False):
-        '''
-        graph: graph to explain
-        bg: background values, assumes dataframe
-        nruns: how many monte carlo sampling
-        silent: show progress bar or not
-        '''
+        '''graph: DAG, bg: DataFrame (колонки = имена узлов), nruns, silent.'''
         assert isinstance(bg, pd.DataFrame), \
             "assume data frame with column names matching node names"
         
@@ -1015,26 +971,15 @@ class GraphExplainer:
         self.bg = bg[:1] # (1, d)
         
     def _idx_f(self, idx, f):
-        '''helper to save context'''
+        '''Замкнуть индекс в lambda для sampler.'''
         def f_():
             return f(idx)
         return f_
 
     def set_noise_sampler(self):
-        '''
-        set baseline and target sampler for noise terms for self.graph
-        we automatically add the noise node for each node if its computed
-        target value differs from the actual value
+        '''Если f(родители) != наблюдённому — добавить noise-узел.
 
-        Assumptions:
-        1. if the computation function output a (n, d) matrix: then we 
-        assume the variable is categorical, otherwise we assume it is 
-        continuous
-        
-        determine the following attribute for noise
-        target: value that is consistent with the data
-        baseline: if categorical just sample from 0-1, else sample from 
-                  empirical distribution of the background
+        Числовой шум аддитивный; категориальный — inverse-sampling.
         '''
         def node_f_num(f):
             '''
@@ -1175,14 +1120,7 @@ class GraphExplainer:
             
 
     def prepare_graph(self, X):
-        '''
-        X : pandas.DataFrame
-            A matrix of samples (# samples x # features) on which to explain 
-            the model's output.
-
-        this function prepares the baseline_sampler and target_sampler
-        and set up the noise terms
-        '''
+        '''Прописать baseline/target sampler по колонкам X.'''
         assert isinstance(X, pd.DataFrame), \
             "assume data frame with column names matching node names"
         assert (self.bg.columns == X.columns).all(), \
@@ -1209,19 +1147,10 @@ class GraphExplainer:
 
     def shap_values(self, X, method='bruteforce_sampling',
                     skip_prepare=False, rankdir='TB', **kwargs):
-        """ Estimate the SHAP values for a set of samples.
+        '''Оценить Shapley Flow на факте X, вернуть CreditFlow.
 
-        Parameters
-        ----------
-        X : pandas.DataFrame
-            A matrix of samples (# samples x # features) on which to explain 
-            the model's output.
-        method: see credit flow run method
-
-        Returns
-        -------
-        a credit flow object
-        """
+        method — как в CreditFlow.run (по умолчанию bruteforce_sampling).
+        '''
         if not skip_prepare:
             try:
                 self.prepare_graph(X)
@@ -1237,10 +1166,7 @@ class GraphExplainer:
 
 # multiprocessing_setup() # parallel credit flow set up
 def multiprocessing_setup():
-    '''
-    deal with deadlock using fork in mp due to not
-    copying threads form numpy
-    '''
+    '''Настроить spawn для параллельного CreditFlow.'''
     if mp.get_start_method(allow_none=True) != "spawn":
         if mp.get_start_method(allow_none=True) is not None:
             warnings.warn("cannot set multiprocessing to spawn, \
@@ -1252,16 +1178,10 @@ def multiprocessing_setup():
     dill.settings['recurse'] = True # important for reloading with dill
 
 class ParallelCreditFlow:
-    '''
-        An embarassingly parallel implementaion of credit flow
-
-        graph: causal graph to explain
-        nruns: number of sampled valid timelines and permutations
-        fold_noise: whether to show noise node as a point
-        njobs: number of parallel jobs
-    '''
+    '''Стыдно-параллельный CreditFlow: nruns режутся на njobs.'''
     
     def __init__(self, graph, nruns=10, njobs=1, fold_noise=True):
+        '''Режет nruns на njobs, создаёт шаблонный CreditFlow.'''
         njobs = min(nruns, njobs)
         self.cf = CreditFlow(graph,
                              nruns=nruns // njobs,
@@ -1290,15 +1210,7 @@ class ParallelCreditFlow:
         self.wrap_run = wrap_run
 
     def run_subprocess(self):
-        '''
-        run with subprocess
-        problem: too slow
-
-        1. serialize self.cf: s = dill.dumps(self.cf)
-        2. pass s to an external file that does wrap_run
-        3. serialize its output with dill and print to output
-        4. use subprocess to capture the output and convert back to dict
-        '''
+        '''Прогон через внешние процессы и dill.'''
         pwd = os.path.dirname(os.path.realpath(__file__))
         temp_dir = f"{pwd}/tmp"
         os.system(f'mkdir -p {temp_dir}')
@@ -1339,12 +1251,7 @@ class ParallelCreditFlow:
         subprocess.Popen(['rm', f"{temp_dir}/*"])
 
     def run_dill(self):
-        '''
-        multi-processing can avoid deadlock by using the "spawn" method,
-        but, it doesn't pickle closures correctly. This method uses dill
-        to do the pickling and then attempt to set "spawn" if possible
-        problem: still not fast, similar speed as subprocess
-        '''
+        '''multiprocessing + dill; осторожно с fork/numpy.'''
 
         if mp.get_start_method(allow_none=True) != "spawn":
             warnings.warn("May deadlock with numpy! Plz set\
@@ -1364,9 +1271,7 @@ class ParallelCreditFlow:
                         [name2node[node2_name]] += val / len(edge_credit_list)
 
     def run_thread(self):
-        '''
-        use thread form joblib, but still prob b/c of GIL
-        '''
+        '''joblib-потоки; упирается в GIL.'''
         cfs = [CreditFlow(copy.deepcopy(self.graph),
                           nruns=self.nruns // self.njobs,
                           silent=True) for _ in range(self.njobs)]
@@ -1385,25 +1290,7 @@ class ParallelCreditFlow:
                         [name2node[node2.name]] +=  val / self.njobs
 
     def run_synthetic_process(self, method='mpd'):
-        '''
-        best for the random synthetic data
-        
-        problem:
-        - may deadlock due to numpy's lock
-        - labmda not work with mp and joblib
-        - mp_on_dill does not work with "spawn"
-
-        deadlock can be solved by changing from "fork" to "spawn", but mpd
-        does not work with "spawn"
-
-        later: investigate how to let it work with spawn
-
-        method:
-        'mpd': multiprocessing-on-dill
-        'pathos': pathos
-
-        Therefore this function cannot work with multi threading
-        '''
+        '''pathos / mpd — для синтетических примеров автора.'''
         warnings.warn("May deadlock with numpy!")
         if method == 'mpd':
             import multiprocessing_on_dill as mpd
@@ -1429,19 +1316,17 @@ class ParallelCreditFlow:
                         [name2node[node2_name]] +=  val / len(edge_credit_list)
 
     def draw(self, *args, **kwargs):
+        '''Прокси к self.cf.draw.'''
         return self.cf.draw(*args, **kwargs)
 
     def draw_asv(self, *args, **kwargs):
+        '''Прокси к self.cf.draw_asv.'''
         return self.cf.draw_asv(*args, **kwargs)
 
 ##### helper functions
 # graph visualization
 def create_linear_f(parents, m, **kwargs):
-    '''
-    assume m is a linear regression model from sklearn predict / predict_proba
-    parents are list of feature names
-    kwargs: keyword args that applies to the predict function
-    '''
+    '''Обернуть sklearn-predict в f(*args) для узла Graph.'''
     def f_(*args):
         import warnings
         X = np.vstack(args).T
@@ -1452,11 +1337,7 @@ def create_linear_f(parents, m, **kwargs):
     return f_
 
 def create_xgboost_f(parents, m, **kwargs):
-    '''
-    assume m is a xgboost model
-    parents are list of feature names
-    kwargs: keyword args that applies to the predict function
-    '''
+    '''Обернуть xgboost.Booster.predict(DMatrix) в f(*args).'''
     def f_(*args):
         bs = len(args[0])
         o = m.predict(xgboost.DMatrix(pd.DataFrame.from_dict(
@@ -1470,6 +1351,7 @@ def create_xgboost_f(parents, m, **kwargs):
     return f_
 
 def dill_run(cf_str):
+    '''Воркер: dill.loads(CreditFlow) -> run -> словарь кредитов.'''
     cf = dill.loads(cf_str)
     cf.run()
 
@@ -1485,27 +1367,17 @@ def dill_run(cf_str):
     return edge_credit
     
 def viz_graph(G):
-    '''only applicable in ipython notebook setting 
-    convert G (pygraphviz) to graphviz format and display with 
-    ipython display
-    '''
+    '''Показать graphviz в ноутбуке.'''
     from graphviz import Source    
     display(Source(G.string()))
 
 def save_graph(G, name, layout="dot"):
-    '''
-    G is a pygraphviz object;
-    save G to a file with name
-    e.g. save_graph(G.to_graphviz(), "tmp.png")
-    '''
+    '''Сохранить картинку графа на диск.'''
     G.layout(prog=layout)
     G.draw(name)
     
 def translator(names, X, X_display):
-    '''
-    X and X_display are assumed to be convertible to np array
-    of shape (n, d)
-    '''
+    '''display_translator имя -> человекочитаемое значение.'''
     def f(A, B):
         d = dict((a, b) for a, b in zip(A, B))
             
@@ -1525,10 +1397,7 @@ def translator(names, X, X_display):
     return res
 
 def node_dict2str_dict(node_edge_credit):
-    '''
-    convert node edge credit to node name edge credit
-    node name is easier to carry between graphs
-    '''
+    '''Заменить ключи-Node на имена.'''
     res = defaultdict(lambda: defaultdict(int))
     for node1, d in node_edge_credit.items():
         for node2, val in d.items():
@@ -1536,15 +1405,7 @@ def node_dict2str_dict(node_edge_credit):
     return res
 
 def edge_credits2edge_credit(edge_credits, graph):
-    '''
-    a function to handle confidence interval related calculation following
-    https://link.springer.com/chapter/10.1007/978-3-030-57321-8_2
-
-    assume edge credits is a list of edge_credit, with keys being names
-
-    returns a single edge_credit instance with an attribute ecs that saves
-    all the edge credit; the keys are nodes in graph
-    '''
+    '''Склеить список прогонов edge_credit в один словарь.'''
     name2node = {node.name: node for node in graph}
     res = FlowDefaultDict(lambda: FlowDefaultDict(int))
     res.ecs = edge_credits
@@ -1568,21 +1429,15 @@ def edge_credits2edge_credit(edge_credits, graph):
     
 # graph algorithms
 def check_unique_node_names(graph):
-    '''
-    check node names in a graph is unique
-    '''
+    '''Имена узлов уникальны.'''
     return len(set(n.name for n in graph)) == len(graph)
     
 def check_DAG(graph):
-    '''
-    see if topological sort successfully find an order
-    '''
+    '''Граф без циклов.'''
     return len(topo_sort(graph)) == len(graph)
 
 def check_child_args_consistency(graph):
-    '''
-    see if parent and children relationship matches
-    '''
+    '''Симметрия args/children.'''
     for node in graph:
         if len(node.children) != len(set(node.children)):
             return False
@@ -1596,19 +1451,7 @@ def check_child_args_consistency(graph):
     return True
     
 def group_nodes(graph, nodes, name, verbose=False):
-    '''Goup nodes into a single node with "name" that determines the value of each
-    node in nodes. Also groups the noise term for each node.
-
-    This function should be called after graph has been constructed and prepared
-    with the appropriate noise nodes
-
-    1. create a new noise node that combines the noise nodes of nodes
-    2. create a new node with "name" as the concatenation of nodes
-    3. reset nodes' dependency from their input nodes to the concatenation nodes
-    4. rewire input nodes' children to point to the concatenation node
-    5. check DAG holds after grouping: throw exception if not hold
-
-    '''  
+    '''Схлопнуть набор узлов в один (иерархия).'''
     
     def get_input_nodes(nodes):
         '''
@@ -1705,14 +1548,13 @@ def group_nodes(graph, nodes, name, verbose=False):
     return graph
 
 def get_source_nodes(graph):
+    '''Узлы без родителей (args пустой).'''
     indegrees = dict((node, len(node.args)) for node in graph)
     sources = [node for node in graph if indegrees[node] == 0]
     return sources
 
 def topo_sort(graph):
-    '''
-    topological sort of a graph
-    '''
+    '''Топологический порядок узлов.'''
     order = []
     indegrees = dict((node, len(node.args)) for node in graph)
     sources = [node for node in graph if indegrees[node] == 0]
@@ -1728,9 +1570,7 @@ def topo_sort(graph):
 
 # graph operation    
 def flatten_graph(graph):
-    '''
-    given a graph, return a graph with the graph flattened
-    '''
+    '''Убрать промежуточные узлы: источники напрямую в сток (ASV-граф).'''
 
     def node_function(f, node):
         '''
@@ -1766,12 +1606,7 @@ def flatten_graph(graph):
     return graph
 
 def sample_graph(graph, val_dict):
-    '''
-    get a sample from the graph
-    val_dict is a name to value mapping, it should at least contain
-    all the source node values
-    output a pandas dataframe
-    '''
+    '''Подставить val_dict в источники и прогнать f вдоль DAG.'''
     d = {}
     for node in topo_sort(graph):
         if node.name in val_dict:
@@ -1786,11 +1621,7 @@ def sample_graph(graph, val_dict):
     return pd.DataFrame.from_dict(d)
     
 def eval_graph(graph, val_dict):
-    '''
-    evaluate the output of the target node of the graph
-    val_dict is a name to value mapping, it should at least contain
-    all the source node values
-    '''
+    '''Посчитать значения узлов при заданных источниках.'''
     for node in topo_sort(graph):
         if node.name in val_dict:
             v = val_dict[node.name]
@@ -1804,10 +1635,7 @@ def eval_graph(graph, val_dict):
             return node.val
 
 def merge_nodes(nodes):
-    '''
-    nodes: assume nodes follow topological order, with the last being the target
-    helper function for boundary_graph
-    '''
+    '''Слить узлы в один супер-узел.'''
     def merge_h(node1, node2):
         '''assume node 1 depend on node2, otherwise return node1
         helper function for merge_nodes'''
@@ -1858,11 +1686,7 @@ def merge_nodes(nodes):
     return y, dummy_nodes
         
 def boundary_graph(graph, boundary_nodes=[]):
-    '''
-    boundary nodes are names of nodes on the boundary
-    we collapse all model nodes into a single node
-    default just use the source nodes
-    '''
+    '''Обрезать граф по границе (для ASV).'''
     graph = copy.deepcopy(graph)
     
     # find the boundary node's ancestor and include it in the graph with dfs
@@ -1897,11 +1721,7 @@ def boundary_graph(graph, boundary_nodes=[]):
     return Graph(nodes, graph.baseline_sampler, graph.target_sampler)
 
 def single_source_graph(graph):
-    '''
-    check if a graph has a single source. If not,
-    add an artificial source node
-    collapse source noise node that are noise by setting them to be dummy
-    '''
+    '''Добавить фиктивный общий источник.'''
     graph = copy.deepcopy(graph)
     sources = get_source_nodes(graph)
     if len(sources) == 1:
@@ -1931,11 +1751,7 @@ def single_source_graph(graph):
     return graph
 
 def hcluster_graph(graph, source_names, cluster_matrix, verbose=False):
-    '''
-    cluster_matrix: of form https://docs.scipy.org/doc/scipy/reference/generated/scipy.cluster.hierarchy.linkage.html#scipy.cluster.hierarchy.linkage
-    source_names: name of the source nodes
-    graph: a flat graph with input features
-    '''
+    '''Иерархическая кластеризация узлов.'''
     graph = copy.deepcopy(graph)
     nodes = sorted(get_source_nodes(graph),
                    key=lambda node: source_names.index(node.name))
@@ -1969,17 +1785,12 @@ def hcluster_graph(graph, source_names, cluster_matrix, verbose=False):
 
 # file related functions
 def unique_filename(directory):
+    '''Уникальное имя файла во временной папке.'''
     return os.path.join(directory, str(uuid.uuid4()))
 
 # other implementations of shap flow
 def run_divide_and_conquer_set(graph, k=-1, verbose=False, len_bg=1):
-    '''
-    divide and conquer implementation of Shapley Flow
-    output an edge credit dictionary
-    
-    k: number of samplings, if k<0, we compute the exact ordering
-    len_bg: number of baseline settings, usually just len(bg)
-    '''
+    '''Точный/рекурсивный path-Shapley Flow (k=-1 — полный перебор).'''
     # preprocess the graph
     graph = single_source_graph(graph)
     graph.reset() # reset background at source
@@ -2145,13 +1956,7 @@ def run_divide_and_conquer_set(graph, k=-1, verbose=False, len_bg=1):
     return run(sources[0], 0, len_bg, None)
 
 def run_divide_and_conquer(graph, k=-1, verbose=False, len_bg=1):
-    '''
-    divide and conquer implementation of Shapley Flow for distributed
-    edge axioms, output an edge credit dictionary
-    
-    k: number of samplings, if k<0, we compute the exact ordering
-    len_bg: number of baseline settings, usually just len(bg)
-    '''
+    '''Точный/рекурсивный distributed-Shapley Flow.'''
     def run(node, level, len_bg):
 
         edge_credit = defaultdict(lambda: defaultdict(int))
@@ -2265,17 +2070,7 @@ def run_divide_and_conquer(graph, k=-1, verbose=False, len_bg=1):
 def build_feature_graph(X, causal_links, categorical_feature_names=[],
                         display_translator={}, target_name='prediction',
                         method="xgboost"):
-    '''
-    build and return a graph (list of nodes), to be runnable in main
-    
-    X: background distribution (n, d) dataframe object
-    causal_links: object of type CausalLinks from flow.py
-    categorical_feature_names: feature names of categorical variables
-    display_translator: translate features values to readable format, see 
-                        flow.py:translator
-    target_name: name of the target prediction
-    method: currently support xgboost or linear
-    '''
+    '''Построить Graph из DataFrame X и CausalLinks.'''
     names = X.columns
     nodes = [Node(name, is_categorical=(name in categorical_feature_names))\
              for name in names]
@@ -2287,9 +2082,7 @@ def build_feature_graph(X, causal_links, categorical_feature_names=[],
     return graph
 
 def sample_build_graph():
-    '''
-    build and return a graph (list of nodes), to be runnable in main
-    '''
+    '''Крошечный пример графа из репозитория Shapley Flow.'''
     # build the graph: x1->x2, y = x1 + x2
     x1 = Node('x1')
     x2 = Node('x2', lambda x1: x1, [x1])
@@ -2306,18 +2099,14 @@ def sample_build_graph():
 
 # sample runs
 def example_detailed():
-    ''' 
-    an example with detailed control over the algorithm
-    '''
+    '''Подробный авторский пример.'''
     graph = sample_build_graph()
     cf = CreditFlow(graph, verbose=False, nruns=1)
     cf.run()
     cf.print_credit() # cf.draw() if using ipython notebook
 
 def example_concise():
-    '''
-    an example with recommended way of running the module
-    '''
+    '''Короткий авторский пример.'''
     graph = sample_build_graph()
     explainer = GraphExplainer(graph, pd.DataFrame.from_dict({'x1': [0]}))
     cf = explainer.shap_values(pd.DataFrame.from_dict({'x1': [1]}))

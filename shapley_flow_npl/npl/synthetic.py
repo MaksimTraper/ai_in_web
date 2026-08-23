@@ -1,7 +1,6 @@
-"""Synthetic observations generated from the causal DAG + 15 ground-truth drivers."""
+"""Синтетика: признаки вдоль DAG, метка — логит 15 драйверов."""
 
-from __future__ import annotations
-
+from typing import Any, Dict, List, Optional, Set, Tuple
 from collections import defaultdict, deque
 
 import numpy as np
@@ -30,7 +29,8 @@ DRIVER_WEIGHTS = {
 }
 
 
-def _topo(cols: list[str], parents: dict[str, list[str]]) -> list[str]:
+def _topo(cols: List[str], parents: Dict[str, List[str]]) -> List[str]:
+    """Топологический порядок колонок по ``parents``; цикл — ошибка."""
     indeg = {c: 0 for c in cols}
     children = defaultdict(list)
     for child, pars in parents.items():
@@ -51,7 +51,12 @@ def _topo(cols: list[str], parents: dict[str, list[str]]) -> list[str]:
     return order
 
 
-def generate_dataset(n: int = 3000, seed: int = 7) -> tuple[pd.DataFrame, dict]:
+def generate_dataset(n: int = 3000, seed: int = 7) -> Tuple[pd.DataFrame, dict]:
+    """Таблица ``n`` клиентов.
+
+    Источники — шум / бинарные флаги; остальные — смесь родителей + шум.
+    Цель ``NPL_5+`` из взвешенного логита драйверов. Возвращает ``(X, meta)``.
+    """
     rng = np.random.default_rng(seed)
     cols = all_feature_names()
     parents = parents_map()

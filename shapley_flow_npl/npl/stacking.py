@@ -1,8 +1,10 @@
-"""OOF domain stacking: per-module XGB → meta XGB → P(NPL 5+)."""
+"""OOF-стекинг доменов: XGB модуля -> мета-XGB -> P(NPL 5+).
 
-from __future__ import annotations
+Классы ниже держат обученные бустеры. Их функции ``f`` потом вешаются
+на узлы Shapley Flow (score_* и score_meta).
+"""
 
-from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional  # noqa: F401
 
 import numpy as np
 import pandas as pd
@@ -25,36 +27,87 @@ XGB_PARAMS = {
 }
 
 
-@dataclass
-class BaseModelSpec:
-    domain: str
-    features: list[str]
-    booster: xgb.Booster
-    oof_pred: np.ndarray
-    auc: float
+class BaseModelSpec(object):
+    """Один доменный скорер стекинга.
 
-    def predict(self, X: pd.DataFrame) -> np.ndarray:
+    Attributes
+    ----------
+    domain : str
+        Имя модуля (finance, claims, ...).
+    features : list of str
+        Колонки, которые ест этот XGB.
+    booster : xgboost.Booster
+        Модель, обученная на всей выборке (для объяснения).
+    oof_pred : ndarray
+        Out-of-fold предсказания (честный AUC и вход меты).
+    auc : float
+        OOF ROC-AUC модуля.
+    """
+
+    def __init__(self, domain, features, booster, oof_pred, auc):
+        # type: (str, List[str], xgb.Booster, np.ndarray, float) -> None
+        self.domain = domain
+        self.features = features
+        self.booster = booster
+        self.oof_pred = oof_pred
+        self.auc = auc
+
+    def predict(self, X):
+        # type: (pd.DataFrame) -> np.ndarray
+        """P(NPL) по фичам этого модуля (full-fit бустер)."""
         dm = xgb.DMatrix(X[self.features])
         return self.booster.predict(dm)
 
 
-@dataclass
-class StackingResult:
-    specs: list[BaseModelSpec]
-    meta_booster: xgb.Booster
-    meta_features: list[str]
-    oof_meta: np.ndarray
-    y: np.ndarray
-    auc_meta: float
-    auc_table: pd.DataFrame
-    X_enriched: pd.DataFrame
+class StackingResult(object):
+    """Результат ``fit_stacking``: шесть модулей + мета.
+
+    Attributes
+    ----------
+    specs : list of BaseModelSpec
+        Доменные модели.
+    meta_booster : xgboost.Booster
+        Мета-модель по score_* (+ zone).
+    meta_features : list of str
+        Имена входов меты.
+    oof_meta : ndarray
+        OOF P(NPL) меты.
+    y : ndarray
+        Целевая NPL_5+.
+    auc_meta : float
+        OOF AUC стекинга.
+    auc_table : DataFrame
+        Сводная таблица AUC.
+    X_enriched : DataFrame
+        Исходные фичи плюс score_* и score_meta.
+    """
+
+    def __init__(self, specs, meta_booster, meta_features, oof_meta, y,
+                 auc_meta, auc_table, X_enriched):
+        # type: (List[BaseModelSpec], xgb.Booster, List[str], np.ndarray, np.ndarray, float, pd.DataFrame, pd.DataFrame) -> None
+        self.specs = specs
+        self.meta_booster = meta_booster
+        self.meta_features = meta_features
+        self.oof_meta = oof_meta
+        self.y = y
+        self.auc_meta = auc_meta
+        self.auc_table = auc_table
+        self.X_enriched = X_enriched
 
 
-def _fit_booster(X: pd.DataFrame, y: np.ndarray, rounds: int = 80) -> xgb.Booster:
+def _fit_booster(X, y, rounds=80):
+    # type: (pd.DataFrame, np.ndarray, int) -> xgb.Booster
+    """Обучить один XGB на матрице ``X`` и метке ``y``."""
     return xgb.train(XGB_PARAMS, xgb.DMatrix(X, label=y), num_boost_round=rounds)
 
 
-def fit_stacking(X: pd.DataFrame, n_splits: int = 4, seed: int = 7) -> StackingResult:
+def fit_stacking(X, n_splits=4, seed=7):
+    # type: (pd.DataFrame, int, int) -> StackingResult
+    """Доменные XGB и мета с OOF-предсказаниями.
+
+    OOF нужен, чтобы score_* в мете не были in-sample. На граф Shapley Flow
+    вешаем full-fit бустеры, в таблицу клиентов — OOF, как в проде.
+    """
     y = X[target_name()].to_numpy()
     feats = module_features()
     skf = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=seed)
@@ -74,7 +127,8 @@ def fit_stacking(X: pd.DataFrame, n_splits: int = 4, seed: int = 7) -> StackingR
         full = _fit_booster(X[cols], y)
         pred = oof[domain]
         auc = float(roc_auc_score(y, pred))
-        spec = BaseModelSpec(domain=domain, features=cols, booster=full, oof_pred=pred, auc=auc)
+        spec = BaseModelSpec(domain=domain, features=cols, booster=full,
+                             oof_pred=pred, auc=auc)
         specs.append(spec)
         X_enr[score_name(domain)] = pred
         rows.append({"domain": domain, "n_features": len(cols), "auc_oof": auc})
@@ -105,7 +159,12 @@ def fit_stacking(X: pd.DataFrame, n_splits: int = 4, seed: int = 7) -> StackingR
     )
 
 
-def create_booster_f(parents: list[str], booster: xgb.Booster):
+def create_booster_f(parents, booster):
+    # type: (List[str], xgb.Booster) -> Any
+    """Обернуть XGB в ``f(*args)`` для узла Shapley Flow.
+
+    Порядок ``args`` = ``parents``: так Graph передаёт значения при включении рёбер.
+    """
     def f_(*args):
         frame = pd.DataFrame({n: np.asarray(args[i]).ravel() for i, n in enumerate(parents)})
         return booster.predict(xgb.DMatrix(frame[parents]))

@@ -1,11 +1,11 @@
-"""Feature catalogs for seven NPL stacking domains.
+"""Каталоги признаков шести доменов NPL-стекинга.
 
-Counts match the original full graph: 522 unique columns + 7 domain
-scores + 1 target = 530 Shapley Flow nodes. ``is_fzn_risk_segm`` is
-shared by five modules (one graph node, five scorecards).
+522 уникальные колонки + 6 доменных скоров + score_meta + цель = 530
+узлов Shapley Flow. ``is_fzn_risk_segm`` общий для пяти модулей:
+один узел графа, пять скоркарт.
 """
 
-from __future__ import annotations
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 WINDOWS = (3, 6, 12)
 SHARED_RISK = "is_fzn_risk_segm"
@@ -20,18 +20,21 @@ DOMAIN_ORDER = [
 ]
 
 
-def _windows(base: str, aggs=("sum", "max", "cnt")) -> list[str]:
+def _windows(base: str, aggs=("sum", "max", "cnt")) -> List[str]:
+    """Оконные агрегаты ``{base}_{agg}_{w}`` для окон 3/6/12."""
     return [f"{base}_{agg}_{w}" for agg in aggs for w in WINDOWS]
 
 
-def _seq(prefix: str, n: int, width: int = 3) -> list[str]:
+def _seq(prefix: str, n: int, width: int = 3) -> List[str]:
+    """Последовательные имена ``{prefix}_{i}`` с фиксированной шириной номера."""
     return [f"{prefix}_{i:0{width}d}" for i in range(1, n + 1)]
 
 
-def _trim(names: list[str], n: int, pinned: list[str] | None = None) -> list[str]:
+def _trim(names: List[str], n: int, pinned: Optional[List[str]] = None) -> List[str]:
+    """Обрезать список до ``n`` имён, сохранив ``pinned`` в начале без дублей."""
     pinned = pinned or []
-    out: list[str] = []
-    seen: set[str] = set()
+    out: List[str] = []
+    seen: Set[str] = set()
     for name in list(pinned) + list(names):
         if name not in seen:
             seen.add(name)
@@ -43,7 +46,8 @@ def _trim(names: list[str], n: int, pinned: list[str] | None = None) -> list[str
     return out[:n]
 
 
-def _credit_history() -> list[str]:
+def _credit_history() -> List[str]:
+    """Признаки кредитной истории / БКИ (без shared-риска)."""
     named = [
         "cnt_fact_oper",
         "days_of_delay",
@@ -105,7 +109,8 @@ def _credit_history() -> list[str]:
     return _trim(out, 97, extra + ["cnt_fact_oper", "stage_code_1"])
 
 
-def _transactions() -> list[str]:
+def _transactions() -> List[str]:
+    """Транзакционный профиль: стоки оборота, окна, sink-отношения."""
     stocks = (
         _seq("txn_stock", 46)
         + [
@@ -145,7 +150,8 @@ def _transactions() -> list[str]:
     return out[:181]
 
 
-def _finance() -> list[str]:
+def _finance() -> List[str]:
+    """Финансовый блок: отчётность, рычаг, покрытие, окна."""
     named = [
         "prvsn_rate_1",
         "prvsn_rate",
@@ -192,7 +198,8 @@ def _finance() -> list[str]:
     return out[:116]
 
 
-def _claims() -> list[str]:
+def _claims() -> List[str]:
+    """Претензии / суды / ФССП."""
     named = [
         "claims_amt_open",
         "claims_cnt_open",
@@ -222,7 +229,8 @@ def _claims() -> list[str]:
     return out[:39]
 
 
-def _client_environment() -> list[str]:
+def _client_environment() -> List[str]:
+    """Окружение клиента: зона, регион, группа, флаги адреса."""
     named = [
         "zone",
         "region_code",
@@ -249,7 +257,8 @@ def _client_environment() -> list[str]:
     return out[:60]
 
 
-def _project_rp() -> list[str]:
+def _project_rp() -> List[str]:
+    """Проект / эскроу / риск застройщика (без shared-риска)."""
     named = [
         "escrow_fact_dev_plan",
         "insufficient_dog_cnt_3",
@@ -268,7 +277,8 @@ def _project_rp() -> list[str]:
     return named
 
 
-def module_features() -> dict[str, list[str]]:
+def module_features() -> Dict[str, List[str]]:
+    """Словарь ``домен -> колонки`` с проверкой длин и драйверов."""
     feats = {
         "credit_history": _credit_history() + [SHARED_RISK],
         "transactions": _transactions() + [SHARED_RISK],
@@ -296,9 +306,10 @@ def module_features() -> dict[str, list[str]]:
     return feats
 
 
-def all_unique(feats: dict[str, list[str]]) -> list[str]:
-    seen: set[str] = set()
-    ordered: list[str] = []
+def all_unique(feats: Dict[str, List[str]]) -> List[str]:
+    """Уникальные колонки в порядке ``DOMAIN_ORDER`` (без pad до 522)."""
+    seen: Set[str] = set()
+    ordered: List[str] = []
     for domain in DOMAIN_ORDER:
         for col in feats[domain]:
             if col not in seen:
@@ -307,9 +318,10 @@ def all_unique(feats: dict[str, list[str]]) -> list[str]:
     return ordered
 
 
-def all_feature_names() -> list[str]:
-    seen: set[str] = set()
-    ordered: list[str] = []
+def all_feature_names() -> List[str]:
+    """Ровно 522 имени: доменные фичи плюс ``pad_feat_*``."""
+    seen: Set[str] = set()
+    ordered: List[str] = []
     for domain in DOMAIN_ORDER:
         for col in module_features()[domain]:
             if col not in seen:
@@ -327,14 +339,17 @@ def all_feature_names() -> list[str]:
 
 
 def score_name(domain: str) -> str:
+    """Имя доменного скора: ``score_{domain}``."""
     return f"score_{domain}"
 
 
-def score_names() -> list[str]:
+def score_names() -> List[str]:
+    """Шесть имён доменных скоров в порядке ``DOMAIN_ORDER``."""
     return [score_name(d) for d in DOMAIN_ORDER]
 
 
 def target_name() -> str:
+    """Имя цели: ``NPL_5+``."""
     return "NPL_5+"
 
 
@@ -368,7 +383,8 @@ SOURCE_DRIVERS = {"cnt_fact_oper", "stage_code_1", "is_fzn_risk_segm", "zone", "
 SINK_DRIVERS = {"paidmoney_rel_ssud_zad_rub", "escrow_fact_dev_plan"}
 
 
-def driver_module() -> dict[str, str]:
+def driver_module() -> Dict[str, str]:
+    """Карта ground-truth драйвера на домен (для recovery)."""
     feats = module_features()
     mapping = {}
     for domain, cols in feats.items():

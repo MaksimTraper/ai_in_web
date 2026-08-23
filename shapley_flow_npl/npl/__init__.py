@@ -1,1 +1,1 @@
-"""NPL 5+ domain stacking + Shapley Flow."""
+"""NPL 5+: доменный стекинг и Shapley Flow (кредит на рёбрах DAG)."""

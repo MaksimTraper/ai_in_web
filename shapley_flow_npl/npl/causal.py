@@ -1,7 +1,6 @@
-"""Expert-style DAG: stocks fan out to windows, no reverse-time edges."""
+"""Экспертный DAG: стоки питают окна, рёбер из длинного окна в короткое нет."""
 
-from __future__ import annotations
-
+from typing import Any, Dict, List, Optional, Set, Tuple
 from collections import defaultdict, deque
 
 from npl.catalogs import (
@@ -11,7 +10,8 @@ from npl.catalogs import (
 )
 
 
-def _window_parent(name: str) -> str | None:
+def _window_parent(name: str) -> Optional[str]:
+    """Родитель окна: ``x_sum_6`` -> ``x``. Если имя не оконное — None."""
     for suffix in ("_w12", "_w6", "_w3"):
         if name.endswith(suffix):
             return name[: -len(suffix)]
@@ -28,12 +28,12 @@ def _window_parent(name: str) -> str | None:
     return None
 
 
-def causal_edges() -> list[tuple[str, str]]:
-    """Directed edges parent → child. Time windows are fed by stocks, never 12→3."""
+def causal_edges() -> List[Tuple[str, str]]:
+    """Рёбра parent -> child. Время только вперёд (3 -> 6 -> 12)."""
     feats = module_features()
     all_cols = set(all_feature_names())
-    edges: list[tuple[str, str]] = []
-    seen: set[tuple[str, str]] = set()
+    edges: List[Tuple[str, str]] = []
+    seen: Set[Tuple[str, str]] = set()
 
     def add(src: str, dst: str) -> None:
         if src == dst:
@@ -112,9 +112,10 @@ def causal_edges() -> list[tuple[str, str]]:
     return edges
 
 
-def parents_map(edges: list[tuple[str, str]] | None = None) -> dict[str, list[str]]:
+def parents_map(edges: Optional[List[Tuple[str, str]]] = None) -> Dict[str, List[str]]:
+    """Словарь ``ребёнок -> список родителей``; у источников пусто."""
     edges = edges or causal_edges()
-    p: dict[str, list[str]] = defaultdict(list)
+    p: Dict[str, List[str]] = defaultdict(list)
     for src, dst in edges:
         if src not in p[dst]:
             p[dst].append(src)
@@ -123,7 +124,8 @@ def parents_map(edges: list[tuple[str, str]] | None = None) -> dict[str, list[st
     return dict(p)
 
 
-def is_dag(edges: list[tuple[str, str]] | None = None) -> bool:
+def is_dag(edges: Optional[List[Tuple[str, str]]] = None) -> bool:
+    """Топoпроверка: нет циклов и покрыты все 522 фичи."""
     edges = edges or causal_edges()
     nodes = set(all_feature_names())
     indeg = {n: 0 for n in nodes}
@@ -143,13 +145,13 @@ def is_dag(edges: list[tuple[str, str]] | None = None) -> bool:
     return seen == len(nodes)
 
 
-def reverse_time_violations(edges: list[tuple[str, str]] | None = None) -> list[tuple[str, str]]:
-    """Edges from a longer window onto a shorter window of the same base."""
+def reverse_time_violations(edges: Optional[List[Tuple[str, str]]] = None) -> List[Tuple[str, str]]:
+    """Рёбра с длинного окна на короткое того же base (должно быть [])."""
     edges = edges or causal_edges()
     bad = []
     order = {12: 2, 6: 1, 3: 0}
 
-    def window_of(name: str) -> tuple[str, int] | None:
+    def window_of(name: str) -> Optional[Tuple[str, int]]:
         for w in (12, 6, 3):
             for token in (f"_w{w}", f"_{w}"):
                 if name.endswith(token):

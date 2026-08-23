@@ -1,7 +1,10 @@
-"""Build the stacking causal graph and rank features by credit(f → score)."""
+"""Сборка stacking-графа и плоский рейтинг по credit(признак -> score).
 
-from __future__ import annotations
+``|credit(f -> score_*)|`` уже в шкале ΔP(NPL). Не умножать
+credit(f->score) на credit(score->target). ASV — только источники.
+"""
 
+from typing import Any, Dict, List, Optional, Set, Tuple
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -27,6 +30,7 @@ from npl.stacking import StackingResult, create_booster_f
 
 
 def enrich_with_scores(X: pd.DataFrame, stacking: StackingResult) -> pd.DataFrame:
+    """Добавить колонки ``score_*``, если их ещё нет."""
     out = X.copy()
     for spec in stacking.specs:
         col = score_name(spec.domain)
@@ -36,7 +40,12 @@ def enrich_with_scores(X: pd.DataFrame, stacking: StackingResult) -> pd.DataFram
 
 
 def build_stacking_graph(X: pd.DataFrame, stacking: StackingResult) -> Graph:
-    """feature → score_d → NPL. Structural links from the domain DAG."""
+    """DAG: сырые фичи -> score_d -> score_meta -> NPL_5+.
+
+    Структурные рёбра из ``causal_edges()`` (линейные f доучивает
+    ``fit_missing_links``). Рёбра в скоры — XGB. После дообучения
+    f скоров и цели возвращаем на бустер, чтобы линейка их не затёрла.
+    """
     feature_names = all_feature_names()
     nodes = [Node(name) for name in feature_names]
     score_nodes = {}
@@ -92,6 +101,7 @@ def build_stacking_graph(X: pd.DataFrame, stacking: StackingResult) -> Graph:
 
 def explain_stacking(graph: Graph, bg: pd.DataFrame, fg: pd.DataFrame,
                      nruns: int = 8, silent: bool = False):
+    """Shapley Flow на фоне ``bg`` и факте ``fg`` -> CreditFlow."""
     cols = [n.name for n in graph.nodes if not n.is_target_node and not n.is_noise_node]
     # GraphExplainer requires matching columns; keep only observed columns in bg/fg
     use = [c for c in bg.columns if c in cols]
@@ -100,6 +110,7 @@ def explain_stacking(graph: Graph, bg: pd.DataFrame, fg: pd.DataFrame,
 
 
 def _mean_credit(val, idx: int):
+    """Скаляр кредита клиента ``idx`` (или среднее, если idx < 0)."""
     arr = np.asarray(val)
     if arr.ndim == 0:
         return float(arr)
@@ -111,6 +122,7 @@ def _mean_credit(val, idx: int):
 
 
 def edge_credit_table(cf, idx: int = 0) -> pd.DataFrame:
+    """Все рёбра CreditFlow: src, dst, credit."""
     rows = []
     for src, dests in cf.edge_credit.items():
         for dst, val in dests.items():
@@ -124,7 +136,11 @@ def edge_credit_table(cf, idx: int = 0) -> pd.DataFrame:
 
 def sf_ranking_table(cf, stacking: StackingResult, idx: int = 0,
                      include_asv: bool = True) -> pd.DataFrame:
-    """Flat ranking by |credit(feature → score_d)|, already on ΔP(NPL) scale."""
+    """Плоский рейтинг по ``|credit(feature -> score_d)|``.
+
+    Основной отчёт: величина уже в ΔP(NPL). Shared-колонка может иметь
+    несколько строк (по доменам); для recall потом дедуп по имени.
+    """
     name2node = {n.name: n for n in cf.graph.nodes}
     incoming = defaultdict(list)
     outgoing = defaultdict(list)
@@ -169,10 +185,7 @@ def sf_ranking_table(cf, stacking: StackingResult, idx: int = 0,
 
 
 def asv_ranking_table(cf, idx: int = 0) -> pd.DataFrame:
-    """ASV view of the same Shapley Flow run: credit only on source nodes.
-
-    Intermediate/sink features get 0 by construction. Rank by |ASV| toward the target.
-    """
+    """ASV того же прогона: кредит только у источников."""
     raw = cf.get_asv_edge_credit(idx=idx, aggregate=False)
     name2node = {n.name: n for n in cf.graph.nodes}
     rows = []
@@ -213,10 +226,10 @@ def asv_ranking_table(cf, idx: int = 0) -> pd.DataFrame:
     return table.sort_values("abs_credit", ascending=False).reset_index(drop=True)
 
 
-def sf_credit_matrix(cf, stacking: StackingResult, n_fg: int) -> tuple[list[str], np.ndarray]:
-    """Unique-feature SF credits (n_clients, n_features). Shared columns keep max |credit|."""
+def sf_credit_matrix(cf, stacking: StackingResult, n_fg: int) -> Tuple[List[str], np.ndarray]:
+    """Матрица SF (n_clients, n_features); у shared max |credit|."""
     name2node = {n.name: n for n in cf.graph.nodes}
-    acc: dict[str, np.ndarray] = {}
+    acc: Dict[str, np.ndarray] = {}
     for spec in stacking.specs:
         score_node = name2node[score_name(spec.domain)]
         for feat in spec.features:
@@ -238,10 +251,10 @@ def sf_credit_matrix(cf, stacking: StackingResult, n_fg: int) -> tuple[list[str]
     return features, mat
 
 
-def asv_credit_matrix(cf, n_fg: int) -> tuple[list[str], np.ndarray]:
-    """ASV credits for source nodes, shape (n_clients, n_features). Non-sources are 0."""
+def asv_credit_matrix(cf, n_fg: int) -> Tuple[List[str], np.ndarray]:
+    """Матрица ASV; не-источники — нули."""
     raw = cf.get_asv_edge_credit(idx=-1, aggregate=False)
-    acc: dict[str, np.ndarray] = {}
+    acc: Dict[str, np.ndarray] = {}
     zeros = np.zeros(n_fg)
     for src, dests in raw.items():
         name = src.name if hasattr(src, "name") else str(src)
@@ -267,8 +280,8 @@ def asv_credit_matrix(cf, n_fg: int) -> tuple[list[str], np.ndarray]:
     return features, mat
 
 
-def domain_credit_matrix(cf, stacking: StackingResult, n_fg: int) -> tuple[list[str], np.ndarray]:
-    """credit(score_d → score_meta), shape (n_clients, n_domains)."""
+def domain_credit_matrix(cf, stacking: StackingResult, n_fg: int) -> Tuple[List[str], np.ndarray]:
+    """credit(score_d -> score_meta), (n_clients, n_domains)."""
     name2node = {n.name: n for n in cf.graph.nodes}
     meta = name2node["score_meta"]
     domains, cols = [], []
@@ -286,6 +299,7 @@ def domain_credit_matrix(cf, stacking: StackingResult, n_fg: int) -> tuple[list[
 
 
 def path_edges_table(cf, idx: int = 0, min_abs: float = 1e-8) -> pd.DataFrame:
+    """Кредиты на структурных рёбрах (|credit| >= min_abs)."""
     tbl = edge_credit_table(cf, idx=idx)
     scores = {score_name(d) for d in DOMAIN_ORDER}
     mask = (~tbl["src"].isin(scores)) & (~tbl["dst"].isin(scores)) & (tbl["dst"] != target_name())
@@ -295,6 +309,7 @@ def path_edges_table(cf, idx: int = 0, min_abs: float = 1e-8) -> pd.DataFrame:
 
 
 def summarize_stacking_credits(cf, stacking: StackingResult, idx: int = 0) -> pd.DataFrame:
+    """По доменам: credit(score->meta), сумма f->score, зазор."""
     name2node = {n.name: n for n in cf.graph.nodes}
     meta = name2node["score_meta"]
     rows = []
@@ -316,6 +331,7 @@ def summarize_stacking_credits(cf, stacking: StackingResult, idx: int = 0) -> pd
 
 def conservation_errors(cf, stacking: StackingResult, fg: pd.DataFrame,
                         bg: pd.DataFrame, idx: int = 0) -> dict:
+    """Δ pred ≈ credit(meta->target) ≈ сумма входов меты."""
     name2node = {n.name: n for n in cf.graph.nodes}
     target = name2node[target_name()]
     meta = name2node["score_meta"]
