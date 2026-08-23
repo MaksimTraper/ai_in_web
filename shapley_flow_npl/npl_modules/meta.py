@@ -76,10 +76,12 @@ DOMAINS_WITH_HORIZON = [
 
 
 def _pred_short(domain: str) -> str:
+    """Имя горизонтального предикта 0–90 дней: ``{domain}_pred_0-90``."""
     return f"{domain}_pred_0-90"
 
 
 def _pred_long(domain: str) -> str:
+    """Имя горизонтального предикта 90–180 дней: ``{domain}_pred_90-180``."""
     return f"{domain}_pred_90-180"
 
 
@@ -163,6 +165,7 @@ def build_meta_spec(
     max_depth: int = 3,
     random_state: int = 606,
 ) -> BaseModelSpec:
+    """Спецификация XGB мета-уровня по horizon-pred и zone."""
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -181,6 +184,7 @@ def build_meta_spec(
 
 
 def meta_catalog_dataframe():
+    """Таблица каталога meta: группа, кластер, признак, описание, в_модели."""
     import pandas as pd
 
     rows = []

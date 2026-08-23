@@ -268,6 +268,7 @@ def main() -> None:
     ov_df.to_csv(out_dir / "method_overlap_mean.csv", index=False)
 
     def _with_credit(df: pd.DataFrame) -> pd.DataFrame:
+        """Нормализовать колонку signed-кредита к имени ``credit``."""
         out = df.copy()
         if "credit" not in out.columns and "credit_to_score" in out.columns:
             out["credit"] = out["credit_to_score"]

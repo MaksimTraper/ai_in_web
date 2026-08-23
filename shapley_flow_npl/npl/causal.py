@@ -9,6 +9,10 @@ from npl_modules import merge_all_causal_links
 
 def _as_list(names):
     # type: (Any) -> List[str]
+    """Нормализовать causes/effects к списку имён.
+
+    ``CausalLinks.add_causes_effects`` принимает и строку, и список.
+    """
     if names is None:
         return []
     if isinstance(names, (list, tuple)):
@@ -41,13 +45,29 @@ def _expand_links(links):
 
 def causal_edges():
     # type: () -> List[Tuple[str, str]]
-    """Все экспертные рёбра ``npl_modules.merge_all_causal_links``."""
+    """Все экспертные рёбра DAG: intra-module + cross-module + meta.
+
+    Источник — ``npl_modules.merge_all_causal_links()``. Дубликаты
+    ``(src, dst)`` схлопываются. Сейчас это ~795 уникальных рёбер.
+
+    Returns
+    -------
+    list of (str, str)
+        Пары (причина, следствие), порядок стабильный.
+    """
     return _expand_links(merge_all_causal_links())
 
 
 def feature_causal_edges():
     # type: () -> List[Tuple[str, str]]
-    """Только рёбра между L1-признаками (для синтетики)."""
+    """Рёбра только между L1-признаками (без score_* / pred_* / цели).
+
+    Нужны генератору синтетики: значения текут вдоль этого подграфа.
+
+    Returns
+    -------
+    list of (str, str)
+    """
     allowed = set(all_feature_names())
     out = []  # type: List[Tuple[str, str]]
     for src, dst in causal_edges():
@@ -58,7 +78,11 @@ def feature_causal_edges():
 
 def graph_node_names():
     # type: () -> List[str]
-    """Узлы полного stacking-графа: L1 + score_* + meta + цель."""
+    """Имена узлов полного stacking-графа в стабильном порядке.
+
+    Порядок: уникальные L1 → ``score_*`` → meta-фичи (pred/zone) →
+    ``score_meta`` → цель → всё, что ещё встретилось в ``causal_edges``.
+    """
     from npl.catalogs import target_name
 
     names = []  # type: List[str]
@@ -85,7 +109,18 @@ def graph_node_names():
 
 def parents_map(edges=None):
     # type: (Optional[List[Tuple[str, str]]]) -> Dict[str, List[str]]
-    """Словарь ``ребёнок -> список родителей``."""
+    """Словарь ``ребёнок → список родителей`` (без дублей).
+
+    Parameters
+    ----------
+    edges : list of (str, str) or None
+        По умолчанию ``feature_causal_edges()``.
+
+    Returns
+    -------
+    dict
+        Для каждого L1-признака есть ключ, даже если родителей нет.
+    """
     edges = edges if edges is not None else feature_causal_edges()
     p = defaultdict(list)  # type: Dict[str, List[str]]
     for src, dst in edges:
@@ -101,7 +136,13 @@ parents_map = parents_map
 
 def is_dag(edges=None):
     # type: (Optional[List[Tuple[str, str]]]) -> bool
-    """Топопроверка: нет циклов."""
+    """Топопроверка Кана: ``True``, если среди рёбер нет циклов.
+
+    Parameters
+    ----------
+    edges : list of (str, str) or None
+        По умолчанию полный экспертный DAG (``causal_edges()``).
+    """
     edges = edges if edges is not None else causal_edges()
     nodes = set()  # type: Set[str]
     for src, dst in edges:
@@ -127,7 +168,22 @@ def is_dag(edges=None):
 
 def reverse_time_violations(edges=None):
     # type: (Optional[List[Tuple[str, str]]]) -> List[Tuple[str, str]]
-    """Рёбра с длинного окна на короткое того же base (должно быть [])."""
+    """Рёбра «длинное окно → короткое» того же base-имени.
+
+    Окна распознаём по суффиксам ``_12`` / ``_6`` / ``_3`` и ``_w12``…
+    У корректного DAG список пустой: причина не может быть более поздним
+    агрегатом, чем следствие.
+
+    Parameters
+    ----------
+    edges : list of (str, str) or None
+        По умолчанию только L1-рёбра.
+
+    Returns
+    -------
+    list of (str, str)
+        Нарушения; для боевого ``npl_modules`` ожидается ``[]``.
+    """
     edges = edges if edges is not None else feature_causal_edges()
     bad = []  # type: List[Tuple[str, str]]
     order = {12: 2, 6: 1, 3: 0}

@@ -244,6 +244,7 @@ def build_client_environment_causal_links() -> CausalLinks:
 
 
 def build_client_environment_cross_module_links() -> CausalLinks:
+    """Кросс-модульные рёбра: просрочка/рейтинг/сеть → сигналы окружения клиента."""
     links = CausalLinks()
     links.add_causes_effects(
         ["cnt_fact_oper", "days_of_delay_sum_sum_6"],
@@ -273,6 +274,7 @@ def build_client_environment_spec(
     max_depth: int = 4,
     random_state: int = 505,
 ) -> BaseModelSpec:
+    """Спецификация XGB первого уровня для домена «client_environment»."""
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -291,6 +293,7 @@ def build_client_environment_spec(
 
 
 def client_environment_catalog_dataframe():
+    """Таблица каталога client_environment: группа, кластер, признак, описание."""
     import pandas as pd
 
     rows = []

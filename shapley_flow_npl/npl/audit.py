@@ -248,6 +248,7 @@ def rank_overlap(a: pd.DataFrame, b: pd.DataFrame, k: int = 15) -> dict:
     top_a, top_b = set(fa[:k]), set(fb[:k])
 
     def signed(df: pd.DataFrame) -> pd.DataFrame:
+        """Одна строка на признак и signed-кредит (не |credit|)."""
         out = df.drop_duplicates("feature")
         if "credit_to_score" in out.columns:
             col = "credit_to_score"
@@ -271,6 +272,7 @@ def rank_overlap(a: pd.DataFrame, b: pd.DataFrame, k: int = 15) -> dict:
 def stacking_predict_fn(stacking: StackingResult, feature_names: List[str]):
     """Замыкание P(NPL)=meta(score_*(x), zone) для KernelSHAP."""
     def f(X):
+        """P(NPL) по сырым фичам: доменные бустеры → мета. Для KernelSHAP."""
         if isinstance(X, pd.DataFrame):
             frame = X.reindex(columns=feature_names)
         else:
@@ -333,6 +335,40 @@ def kernelshap_rankings(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataF
             "abs_credit": np.abs(sv[i]),
         }).sort_values("abs_credit", ascending=False).reset_index(drop=True))
     return tables, meta
+
+
+def print_recovery(name, features, values, k=15):
+    # type: (str, List[str], Any, int) -> pd.DataFrame
+    """Напечатать среднее recall@k и sink-recall по матрице кредитов.
+
+    Parameters
+    ----------
+    name : str
+        Подпись метода (SF, ASV, TreeSHAP, KernelSHAP).
+    features : list of str
+        Имена столбцов матрицы ``values``.
+    values : ndarray
+        Кредиты shape (n_clients, n_features).
+    k : int
+        Порог recovery (по умолчанию 15 драйверов).
+
+    Returns
+    -------
+    DataFrame
+        Построчный recovery (одна строка на клиента).
+    """
+    df = recovery_from_matrix(features, values, k=k)
+    print(
+        name,
+        "mean recall@{0}".format(k), round(float(df.recall.mean()), 3),
+        "sink_recall", round(float(df.sink_recall.mean()), 3),
+        "top1", df.top1.iloc[0],
+    )
+    return df
+
+
+print_recovery = print_recovery
+show_rec = print_recovery  # имя из ноутбука e2e
 
 
 def domain_auc_table(stacking: StackingResult) -> pd.DataFrame:

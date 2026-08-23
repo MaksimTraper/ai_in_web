@@ -133,6 +133,7 @@ def build_project_rp_spec(
     max_depth: int = 3,
     random_state: int = 707,
 ) -> BaseModelSpec:
+    """Спецификация XGB первого уровня для домена «project_rp»."""
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -151,6 +152,7 @@ def build_project_rp_spec(
 
 
 def project_rp_catalog_dataframe():
+    """Таблица каталога project_rp: группа, кластер, признак, описание."""
     import pandas as pd
 
     rows = []

@@ -214,6 +214,7 @@ def build_claims_spec(
     max_depth: int = 4,
     random_state: int = 202,
 ) -> BaseModelSpec:
+    """Спецификация XGB первого уровня для домена «claims»."""
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -232,6 +233,7 @@ def build_claims_spec(
 
 
 def claims_catalog_dataframe():
+    """Таблица каталога claims: группа, кластер, признак, описание, в_модели."""
     import pandas as pd
 
     rows = []

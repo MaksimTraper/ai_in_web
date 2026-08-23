@@ -26,6 +26,7 @@ class BaseModelSpec(object):
 
     def __init__(self, score_name, domain, features, factory):
         # type: (str, str, List[str], Callable) -> None
+        """Запомнить имя скора, домен, список фичей и фабрику XGB."""
         self.score_name = score_name
         self.domain = domain
         self.features = list(features)

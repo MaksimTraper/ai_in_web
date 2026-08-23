@@ -10,6 +10,7 @@ class CausalLinks(object):
     """Причинно-следственные связи: причины и следствия — имена фичей."""
 
     def __init__(self):
+        """Пустой список троек ``(causes, effects, models)``."""
         self.items = []
 
     def add_causes_effects(self, causes, effects, models=None):

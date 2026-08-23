@@ -397,6 +397,7 @@ def build_credit_history_spec(
     max_depth: int = 4,
     random_state: int = 303,
 ) -> BaseModelSpec:
+    """Спецификация XGB первого уровня для домена «credit_history»."""
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -415,6 +416,7 @@ def build_credit_history_spec(
 
 
 def credit_history_catalog_dataframe():
+    """Таблица каталога credit_history: группа, кластер, признак, описание."""
     import pandas as pd
 
     rows = []

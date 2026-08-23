@@ -263,6 +263,7 @@ _CLUSTER_RULES = (  # type: Tuple[Tuple[str, Tuple[str, ...]], ...]
 
 
 def _cluster_for(name: str) -> str:
+    """Семантический кластер транзакционного признака по префиксу/потоку ЕКС."""
     for cluster, prefixes in _CLUSTER_RULES:
         if name.startswith(prefixes):
             return cluster
@@ -275,6 +276,7 @@ def _cluster_for(name: str) -> str:
 
 
 def _build_clusters() -> Dict[str, List[str]]:
+    """Разложить ``TRANSACTIONS_MODEL_FEATURES`` по семантическим кластерам."""
     clusters: Dict[str, List[str]] = {}
     for name in TRANSACTIONS_MODEL_FEATURES:
         clusters.setdefault(_cluster_for(name), []).append(name)
@@ -508,6 +510,7 @@ def build_transactions_spec(
     max_depth: int = 4,
     random_state: int = 404,
 ) -> BaseModelSpec:
+    """Спецификация XGB первого уровня для домена «transactions»."""
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -526,6 +529,7 @@ def build_transactions_spec(
 
 
 def transactions_catalog_dataframe():
+    """Таблица каталога transactions: группа, кластер, признак, описание."""
     import pandas as pd
 
     rows = []

@@ -46,6 +46,7 @@ class BaseModelSpec(object):
 
     def __init__(self, domain, features, booster, oof_pred, auc):
         # type: (str, List[str], xgb.Booster, np.ndarray, float) -> None
+        """Собрать спеку доменной модели: full-fit бустер + OOF-вектор + AUC."""
         self.domain = domain
         self.features = features
         self.booster = booster
@@ -85,6 +86,7 @@ class StackingResult(object):
     def __init__(self, specs, meta_booster, meta_features, oof_meta, y,
                  auc_meta, auc_table, X_enriched):
         # type: (List[BaseModelSpec], xgb.Booster, List[str], np.ndarray, np.ndarray, float, pd.DataFrame, pd.DataFrame) -> None
+        """Упаковать шесть доменных моделей, мету, OOF-метки и обогащённую таблицу."""
         self.specs = specs
         self.meta_booster = meta_booster
         self.meta_features = meta_features
@@ -166,6 +168,7 @@ def create_booster_f(parents, booster):
     Порядок ``args`` = ``parents``: так Graph передаёт значения при включении рёбер.
     """
     def f_(*args):
+        # Graph передаёт значения родителей в том же порядке, что ``parents``.
         frame = pd.DataFrame({n: np.asarray(args[i]).ravel() for i, n in enumerate(parents)})
         return booster.predict(xgb.DMatrix(frame[parents]))
 
