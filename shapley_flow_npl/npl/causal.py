@@ -1,121 +1,93 @@
-"""Экспертный DAG: стоки питают окна, рёбер из длинного окна в короткое нет."""
+"""Экспертный DAG из ``npl_modules``: intra-module + cross-module + meta."""
 
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple  # noqa: F401
 from collections import defaultdict, deque
 
-from npl.catalogs import (
-    SHARED_RISK,
-    module_features,
-    all_feature_names,
-)
+from npl.catalogs import all_feature_names, meta_feature_names, score_names
+from npl_modules import merge_all_causal_links
 
 
-def _window_parent(name: str) -> Optional[str]:
-    """Родитель окна: ``x_sum_6`` -> ``x``. Если имя не оконное — None."""
-    for suffix in ("_w12", "_w6", "_w3"):
-        if name.endswith(suffix):
-            return name[: -len(suffix)]
-    for agg in ("_sum_12", "_sum_6", "_sum_3",
-                "_max_12", "_max_6", "_max_3",
-                "_cnt_12", "_cnt_6", "_cnt_3",
-                "_avg_12", "_avg_6", "_avg_3"):
-        if name.endswith(agg):
-            return name[: -len(agg)]
-    for w in (12, 6, 3):
-        token = f"_{w}"
-        if name.endswith(token) and not name[-len(token) - 1 :].startswith("_w"):
-            return name[: -len(token)]
-    return None
+def _as_list(names):
+    # type: (Any) -> List[str]
+    if names is None:
+        return []
+    if isinstance(names, (list, tuple)):
+        return [str(x) for x in names]
+    return [str(names)]
 
 
-def causal_edges() -> List[Tuple[str, str]]:
-    """Рёбра parent -> child. Время только вперёд (3 -> 6 -> 12)."""
-    feats = module_features()
-    all_cols = set(all_feature_names())
-    edges: List[Tuple[str, str]] = []
-    seen: Set[Tuple[str, str]] = set()
-
-    def add(src: str, dst: str) -> None:
-        if src == dst:
-            return
-        if src not in all_cols or dst not in all_cols:
-            return
-        key = (src, dst)
-        if key in seen:
-            return
-        seen.add(key)
-        edges.append(key)
-
-    for domain, cols in feats.items():
-        for col in cols:
-            parent = _window_parent(col)
-            if parent and parent in all_cols:
-                add(parent, col)
-
-    # transactions: leftover stocks fan out to a few sinks
-    txn = feats["transactions"]
-    stocks = [c for c in txn if c.startswith("txn_stock_") or c.endswith("_stock")]
-    for sink in ["paidmoney_rel_ssud_zad_rub", "cash_gap_ratio", "payment_coverage_ratio"]:
-        for stock in stocks[:12]:
-            add(stock, sink)
-    add("payment_in_stock", "paidmoney_rel_ssud_zad_rub")
-    add("payment_out_stock", "paidmoney_rel_ssud_zad_rub")
-
-    # finance → project
-    for src in ["revenue", "debt", "cash", "prvsn_rate_1", "ebitda_margin"]:
-        add(src, "escrow_fact_dev_plan")
-        add(src, "fund_gap")
-    add("escrow_fact_dev_plan", "escrow_cover_ratio")
-    add("insufficient_dog_cnt_3", "insufficient_dog_cnt_6")
-    add("insufficient_dog_cnt_6", "insufficient_dog_cnt_12")
-
-    # credit → claims
-    for src in ["days_of_delay_sum_sum_6", "overdue_amt_sum_6", "worst_status"]:
-        add(src, "claims_amt_open")
-        add(src, "court_risk_flag")
-
-    # shared risk fans into several modules
-    for dst in [
-        "worst_status",
-        "npl_hist_flag",
-        "claims_amt_open",
-        "okved_risk",
-        "affiliated_npl_cnt",
-        "prvsn_rate_1",
-        "cash_gap_ratio",
-    ]:
-        add(SHARED_RISK, dst)
-
-    add("zone", "okved_risk")
-    add("zone", "region_code")
-    add("cnt_fact_oper", "fact_oper_amt_sum_3")
-    add("cnt_fact_oper", "days_of_delay_sum_sum_6")
-    add("stage_code_1", "stage_code_1_sum_6")
-    add("restr_flag", "restr_max_3")
-    add("restr_max_3", "restr_max_12")  # longer window includes shorter, not reverse
-
-    # pad features hang off shared risk so they are not all sources
-    for col in all_feature_names():
-        if col.startswith("pad_feat_"):
-            add(SHARED_RISK, col)
-        if col.startswith("ch_aux_"):
-            add("cnt_fact_oper", col)
-        if col.startswith("txn_aux_"):
-            add("payment_in_stock", col)
-        if col.startswith("fin_aux_"):
-            add("revenue", col)
-        if col.startswith("clm_aux_"):
-            add("claims_amt_open", col)
-        if col.startswith("env_aux_"):
-            add("zone", col)
-
+def _expand_links(links):
+    # type: (Any) -> List[Tuple[str, str]]
+    """Развернуть ``CausalLinks.items`` в уникальные пары (src, dst)."""
+    edges = []  # type: List[Tuple[str, str]]
+    seen = set()  # type: Set[Tuple[str, str]]
+    items = getattr(links, "items", None) or []
+    for triple in items:
+        if len(triple) == 2:
+            causes, effects = triple
+        else:
+            causes, effects = triple[0], triple[1]
+        for src in _as_list(causes):
+            for dst in _as_list(effects):
+                if not src or not dst or src == dst:
+                    continue
+                key = (src, dst)
+                if key in seen:
+                    continue
+                seen.add(key)
+                edges.append(key)
     return edges
 
 
-def parents_map(edges: Optional[List[Tuple[str, str]]] = None) -> Dict[str, List[str]]:
-    """Словарь ``ребёнок -> список родителей``; у источников пусто."""
-    edges = edges or causal_edges()
-    p: Dict[str, List[str]] = defaultdict(list)
+def causal_edges():
+    # type: () -> List[Tuple[str, str]]
+    """Все экспертные рёбра ``npl_modules.merge_all_causal_links``."""
+    return _expand_links(merge_all_causal_links())
+
+
+def feature_causal_edges():
+    # type: () -> List[Tuple[str, str]]
+    """Только рёбра между L1-признаками (для синтетики)."""
+    allowed = set(all_feature_names())
+    out = []  # type: List[Tuple[str, str]]
+    for src, dst in causal_edges():
+        if src in allowed and dst in allowed:
+            out.append((src, dst))
+    return out
+
+
+def graph_node_names():
+    # type: () -> List[str]
+    """Узлы полного stacking-графа: L1 + score_* + meta + цель."""
+    from npl.catalogs import target_name
+
+    names = []  # type: List[str]
+    seen = set()  # type: Set[str]
+
+    def _add(name):
+        if name not in seen:
+            seen.add(name)
+            names.append(name)
+
+    for col in all_feature_names():
+        _add(col)
+    for col in score_names():
+        _add(col)
+    for col in meta_feature_names():
+        _add(col)
+    _add("score_meta")
+    _add(target_name())
+    for src, dst in causal_edges():
+        _add(src)
+        _add(dst)
+    return names
+
+
+def parents_map(edges=None):
+    # type: (Optional[List[Tuple[str, str]]]) -> Dict[str, List[str]]
+    """Словарь ``ребёнок -> список родителей``."""
+    edges = edges if edges is not None else feature_causal_edges()
+    p = defaultdict(list)  # type: Dict[str, List[str]]
     for src, dst in edges:
         if src not in p[dst]:
             p[dst].append(src)
@@ -124,42 +96,56 @@ def parents_map(edges: Optional[List[Tuple[str, str]]] = None) -> Dict[str, List
     return dict(p)
 
 
-def is_dag(edges: Optional[List[Tuple[str, str]]] = None) -> bool:
-    """Топoпроверка: нет циклов и покрыты все 522 фичи."""
-    edges = edges or causal_edges()
-    nodes = set(all_feature_names())
-    indeg = {n: 0 for n in nodes}
+parents_map = parents_map
+
+
+def is_dag(edges=None):
+    # type: (Optional[List[Tuple[str, str]]]) -> bool
+    """Топопроверка: нет циклов."""
+    edges = edges if edges is not None else causal_edges()
+    nodes = set()  # type: Set[str]
+    for src, dst in edges:
+        nodes.add(src)
+        nodes.add(dst)
+    nodes.update(all_feature_names())
+    indeg = dict((n, 0) for n in nodes)
     children = defaultdict(list)
-    for s, d in edges:
-        children[s].append(d)
-        indeg[d] += 1
+    for src, dst in edges:
+        children[src].append(dst)
+        indeg[dst] += 1
     q = deque([n for n, g in indeg.items() if g == 0])
     seen = 0
     while q:
         n = q.popleft()
         seen += 1
-        for c in children[n]:
-            indeg[c] -= 1
-            if indeg[c] == 0:
-                q.append(c)
+        for child in children[n]:
+            indeg[child] -= 1
+            if indeg[child] == 0:
+                q.append(child)
     return seen == len(nodes)
 
 
-def reverse_time_violations(edges: Optional[List[Tuple[str, str]]] = None) -> List[Tuple[str, str]]:
+def reverse_time_violations(edges=None):
+    # type: (Optional[List[Tuple[str, str]]]) -> List[Tuple[str, str]]
     """Рёбра с длинного окна на короткое того же base (должно быть [])."""
-    edges = edges or causal_edges()
-    bad = []
+    edges = edges if edges is not None else feature_causal_edges()
+    bad = []  # type: List[Tuple[str, str]]
     order = {12: 2, 6: 1, 3: 0}
 
-    def window_of(name: str) -> Optional[Tuple[str, int]]:
+    def window_of(name):
+        # type: (str) -> Optional[Tuple[str, int]]
         for w in (12, 6, 3):
-            for token in (f"_w{w}", f"_{w}"):
+            for token in ("_w{0}".format(w), "_{0}".format(w)):
                 if name.endswith(token):
                     return name[: -len(token)], w
         return None
 
-    for s, d in edges:
-        ws, wd = window_of(s), window_of(d)
+    for src, dst in edges:
+        ws, wd = window_of(src), window_of(dst)
         if ws and wd and ws[0] == wd[0] and order[ws[1]] > order[wd[1]]:
-            bad.append((s, d))
+            bad.append((src, dst))
     return bad
+
+
+is_dag = is_dag
+reverse_time_violations = reverse_time_violations

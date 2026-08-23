@@ -27,15 +27,27 @@ from flow import (  # noqa: E402
 from npl.catalogs import DOMAIN_ORDER, all_feature_names, score_name, target_name
 from npl.causal import causal_edges
 from npl.stacking import StackingResult, create_booster_f
+from npl_modules.meta import SCORE_TO_PRED_PREFIX
 
 
 def enrich_with_scores(X: pd.DataFrame, stacking: StackingResult) -> pd.DataFrame:
-    """Добавить колонки ``score_*``, если их ещё нет."""
+    """Добавить колонки ``score_*`` и horizon-pred из npl_modules."""
     out = X.copy()
     for spec in stacking.specs:
         col = score_name(spec.domain)
         if col not in out.columns:
             out[col] = spec.predict(out)
+        prefix = SCORE_TO_PRED_PREFIX.get(col)
+        if prefix:
+            out[prefix + "_0-90"] = out[col]
+            out[prefix + "_90-180"] = out[col]
+    if "zone" in out.columns:
+        if "zone_max_3" not in out.columns:
+            out["zone_max_3"] = out["zone"]
+        if "is_green_zone_mean_3" not in out.columns:
+            out["is_green_zone_mean_3"] = 1.0 - out["zone"]
+        if "is_red_zone_mean_3" not in out.columns:
+            out["is_red_zone_mean_3"] = out["zone"]
     return out
 
 
@@ -48,12 +60,14 @@ def build_stacking_graph(X: pd.DataFrame, stacking: StackingResult) -> Graph:
     """
     feature_names = all_feature_names()
     nodes = [Node(name) for name in feature_names]
+    have = set(feature_names)
     score_nodes = {}
     for spec in stacking.specs:
         n = Node(score_name(spec.domain), f=create_booster_f(spec.features, spec.booster),
                  args=[])
         score_nodes[spec.domain] = n
         nodes.append(n)
+        have.add(score_name(spec.domain))
 
     def _identity(s):
         return np.asarray(s).reshape(-1)
@@ -64,8 +78,17 @@ def build_stacking_graph(X: pd.DataFrame, stacking: StackingResult) -> Graph:
         args=[],
     )
     nodes.append(meta_node)
+    have.add("score_meta")
     target = Node(target_name(), f=_identity, args=[], is_target_node=True)
     nodes.append(target)
+    have.add(target_name())
+
+    for src, dst in causal_edges():
+        for name in (src, dst):
+            if name not in have:
+                nodes.append(Node(name))
+                have.add(name)
+
     graph = Graph(nodes)
 
     links = CausalLinks()
@@ -372,3 +395,16 @@ def conservation_errors(cf, stacking: StackingResult, fg: pd.DataFrame,
         "gap_meta": (score_sum + extra) - cred_meta,
         "max_feat_score_gap": max(feat_gaps) if feat_gaps else 0.0,
     }
+
+
+enrich_with_scores = enrich_with_scores
+build_stacking_graph = build_stacking_graph
+explain_stacking = explain_stacking
+sf_ranking_table = sf_ranking_table
+asv_ranking_table = asv_ranking_table
+sf_credit_matrix = sf_credit_matrix
+asv_credit_matrix = asv_credit_matrix
+domain_credit_matrix = domain_credit_matrix
+path_edges_table = path_edges_table
+summarize_stacking_credits = summarize_stacking_credits
+conservation_errors = conservation_errors

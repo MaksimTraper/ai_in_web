@@ -8,7 +8,10 @@ finance | claims | credit_history | transactions | client_environment | project_
 meta: score_* + zone → P(NPL 5+)
 ```
 
-Полный граф: **522 признака + 7 score + 1 target = 530 узлов**.
+Полный граф: **506 уникальных L1-признаков** (каталоги `npl_modules`)
++ 16 meta (горизонты pred_* и zone) + 6 `score_*` + `score_meta` + цель
+= **530 узлов**. DAG — экспертный, из `npl_modules` (включая `client_environment`),
+не эвристика окон/`pad_feat_*`.
 
 ## Запуск
 

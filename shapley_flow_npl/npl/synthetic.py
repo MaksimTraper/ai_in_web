@@ -15,14 +15,14 @@ DRIVER_WEIGHTS = {
     "days_of_delay_sum_sum_6": 1.05,
     "stage_code_1": 0.85,
     "restr_max_3": 0.70,
-    "overdue_amt_sum_6": 0.80,
+    "prvsn_rate_median": 0.80,
     "paidmoney_rel_ssud_zad_rub": 0.95,
-    "txn_cnt_sum_3": 0.55,
-    "cash_gap_ratio": 0.75,
-    "prvsn_rate_1": 0.90,
-    "revenue_yoy": -0.65,
-    "ebitda_margin": -0.70,
-    "claims_amt_open": 0.60,
+    "dynamic_oborot_act": 0.55,
+    "counterparties_quantity": 0.50,
+    "debt_on_assets": 0.90,
+    "proceeds_by_q_ltm_rel_prev_q_4": -0.65,
+    "cash_curr_year": -0.55,
+    "base1_otv": 0.60,
     "escrow_fact_dev_plan": 0.55,
     "is_fzn_risk_segm": 0.85,
     "zone": 0.50,
@@ -85,9 +85,16 @@ def generate_dataset(n: int = 3000, seed: int = 7) -> Tuple[pd.DataFrame, dict]:
             data[col] = (data[col] > np.median(data[col])).astype(float)
 
     X = pd.DataFrame(data)[cols]
+    # zone — вход meta-слоя npl_modules, не L1-фича
+    X["zone"] = rng.binomial(1, 0.3, size=n).astype(float)
+    X["zone_max_3"] = X["zone"]
+    X["is_green_zone_mean_3"] = 1.0 - X["zone"]
+    X["is_red_zone_mean_3"] = X["zone"]
 
     logit = np.full(n, -3.35)
     for name, weight in DRIVER_WEIGHTS.items():
+        if name not in X.columns:
+            continue
         z = (X[name] - X[name].mean()) / (X[name].std() + 1e-6)
         logit += weight * z
     logit += rng.normal(0, 0.35, size=n)
@@ -104,3 +111,6 @@ def generate_dataset(n: int = 3000, seed: int = 7) -> Tuple[pd.DataFrame, dict]:
         "n_edges": len(causal_edges()),
     }
     return X, meta
+
+
+generate_dataset = generate_dataset

@@ -170,3 +170,9 @@ def create_booster_f(parents, booster):
         return booster.predict(xgb.DMatrix(frame[parents]))
 
     return f_
+
+
+BaseModelSpec = BaseModelSpec
+StackingResult = StackingResult
+fit_stacking = fit_stacking
+create_booster_f = create_booster_f
