@@ -371,7 +371,11 @@ def build_credit_history_causal_links() -> CausalLinks:
 
 
 def build_credit_history_cross_module_links() -> CausalLinks:
-    """Связи credit_history ↔ finance / claims."""
+    """Связи credit_history ↔ finance / claims.
+
+    Returns:
+        CausalLinks: активы/exposure/выручка → КИ; просрочка → иски.
+    """
     links = CausalLinks()
     links.add_causes_effects(
         ["plan_oper_sum_6_rel_asset", "cur_asset_diff_prev_q_3"],
@@ -397,7 +401,17 @@ def build_credit_history_spec(
     max_depth: int = 4,
     random_state: int = 303,
 ) -> BaseModelSpec:
-    """Спецификация XGB первого уровня для домена «credit_history»."""
+    """Спецификация XGB первого уровня для домена «credit_history».
+
+    Args:
+        n_estimators (int): число деревьев.
+        max_depth (int): глубина дерева.
+        random_state (int): seed фабрики.
+
+    Returns:
+        BaseModelSpec: ``score_name=score_credit_history``,
+        ``features=CREDIT_HISTORY_MODEL_FEATURES``.
+    """
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -416,7 +430,12 @@ def build_credit_history_spec(
 
 
 def credit_history_catalog_dataframe():
-    """Таблица каталога credit_history: группа, кластер, признак, описание."""
+    """Таблица каталога credit_history для отчёта / ноутбука.
+
+    Returns:
+        pandas.DataFrame: группа, семантический кластер, признак,
+        описание, флаг ``в_модели``.
+    """
     import pandas as pd
 
     rows = []

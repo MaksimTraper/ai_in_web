@@ -40,9 +40,11 @@ from npl.flow_utils import (  # noqa: E402
     asv_ranking_table,
     build_stacking_graph,
     conservation_errors,
+    count_sources,
     domain_credit_matrix,
     enrich_with_scores,
     explain_stacking,
+    frankenstein_split,
     path_edges_table,
     sf_credit_matrix,
     sf_ranking_table,
@@ -122,7 +124,8 @@ def main() -> None:
     graph = build_stacking_graph(X, stacking)
     n_nodes = len(graph.nodes)
     n_graph_edges = sum(len(n.args) for n in graph.nodes)
-    log(f"graph nodes={n_nodes} edges={n_graph_edges}  ({time.time()-t0:.1f}s)")
+    log("graph nodes={0} edges={1} sources={2}  ({3:.1f}s)".format(
+        n_nodes, n_graph_edges, count_sources(graph), time.time() - t0))
 
     rng = np.random.default_rng(seed)
     y = X[target_name()].to_numpy()
@@ -136,7 +139,7 @@ def main() -> None:
     ])
     drop_cols = [target_name(), "score_meta"]
     feat_cols = [c for c in X.columns if c not in drop_cols]
-    bg = pd.DataFrame([X[feat_cols].median(numeric_only=True).to_dict()])
+    bg, _ = frankenstein_split(X, 1, drop_cols=drop_cols)
     fg = X.iloc[fg_idx][feat_cols].reset_index(drop=True)
     y_fg = y[fg_idx]
     pred_fg = stacking.oof_meta[fg_idx]

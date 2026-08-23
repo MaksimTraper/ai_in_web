@@ -100,7 +100,11 @@ def build_project_rp_causal_links() -> CausalLinks:
 
 
 def build_project_rp_cross_module_links() -> CausalLinks:
-    """Связи project_rp ↔ finance / credit_history / meta / ФЖН."""
+    """Связи project_rp ↔ finance / credit_history / meta / ФЖН.
+
+    Returns:
+        CausalLinks: ссуда/plan_oper/выручка/ФЖН → эскроу и покрытие.
+    """
     links = CausalLinks()
     links.add_causes_effects(
         ["ssud_zad_rub_rel_exposure", "ssud_zad_rub_rel_mean_6"],
@@ -133,7 +137,17 @@ def build_project_rp_spec(
     max_depth: int = 3,
     random_state: int = 707,
 ) -> BaseModelSpec:
-    """Спецификация XGB первого уровня для домена «project_rp»."""
+    """Спецификация XGB первого уровня для домена «project_rp».
+
+    Args:
+        n_estimators (int): число деревьев.
+        max_depth (int): глубина дерева.
+        random_state (int): seed фабрики.
+
+    Returns:
+        BaseModelSpec: ``score_name=score_project_rp``,
+        ``features=PROJECT_RP_MODEL_FEATURES``.
+    """
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -152,7 +166,12 @@ def build_project_rp_spec(
 
 
 def project_rp_catalog_dataframe():
-    """Таблица каталога project_rp: группа, кластер, признак, описание."""
+    """Таблица каталога project_rp для отчёта / ноутбука.
+
+    Returns:
+        pandas.DataFrame: группа, семантический кластер, признак,
+        описание, флаг ``в_модели``.
+    """
     import pandas as pd
 
     rows = []

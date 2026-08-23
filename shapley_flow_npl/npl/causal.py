@@ -131,9 +131,6 @@ def parents_map(edges=None):
     return dict(p)
 
 
-parents_map = parents_map
-
-
 def is_dag(edges=None):
     # type: (Optional[List[Tuple[str, str]]]) -> bool
     """Топопроверка Кана: ``True``, если среди рёбер нет циклов.
@@ -201,7 +198,3 @@ def reverse_time_violations(edges=None):
         if ws and wd and ws[0] == wd[0] and order[ws[1]] > order[wd[1]]:
             bad.append((src, dst))
     return bad
-
-
-is_dag = is_dag
-reverse_time_violations = reverse_time_violations

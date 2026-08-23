@@ -390,7 +390,17 @@ def build_finance_spec(
     max_depth: int = 4,
     random_state: int = 101,
 ) -> BaseModelSpec:
-    """Базовая модель первого уровня для домена «finance»."""
+    """Спецификация XGB первого уровня для домена «finance».
+
+    Args:
+        n_estimators (int): число деревьев.
+        max_depth (int): глубина дерева.
+        random_state (int): seed фабрики.
+
+    Returns:
+        BaseModelSpec: ``score_name=score_finance``,
+        ``features=FINANCE_MODEL_FEATURES``.
+    """
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -409,7 +419,12 @@ def build_finance_spec(
 
 
 def finance_catalog_dataframe():
-    """Таблица каталога для ноутбука."""
+    """Таблица каталога finance для отчёта / ноутбука.
+
+    Returns:
+        pandas.DataFrame: группа, семантический кластер, признак,
+        описание, флаг ``в_модели``.
+    """
     import pandas as pd
 
     rows = []

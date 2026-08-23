@@ -165,7 +165,17 @@ def build_meta_spec(
     max_depth: int = 3,
     random_state: int = 606,
 ) -> BaseModelSpec:
-    """Спецификация XGB мета-уровня по horizon-pred и zone."""
+    """Спецификация XGB мета-уровня по horizon-pred и zone.
+
+    Args:
+        n_estimators (int): число деревьев.
+        max_depth (int): глубина дерева.
+        random_state (int): seed фабрики.
+
+    Returns:
+        BaseModelSpec: ``score_name=score_meta``,
+        ``features=META_MODEL_FEATURES``.
+    """
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -184,7 +194,12 @@ def build_meta_spec(
 
 
 def meta_catalog_dataframe():
-    """Таблица каталога meta: группа, кластер, признак, описание, в_модели."""
+    """Таблица каталога meta для отчёта / ноутбука.
+
+    Returns:
+        pandas.DataFrame: группа, семантический кластер, признак,
+        описание, флаг ``в_модели``.
+    """
     import pandas as pd
 
     rows = []

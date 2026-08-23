@@ -11,7 +11,20 @@ from npl.stacking import StackingResult
 
 
 def recovery_at_k(ranking: pd.DataFrame, k: int = 15, drivers=None) -> dict:
-    """Precision/recall@k и медианный ранг драйверов. Shared не раздувает recall."""
+    """Precision/recall@k и медианный ранг драйверов.
+
+    Shared-колонка (``is_fzn_risk_segm``) не раздувает recall:
+    оставляем первую строку признака.
+
+    Args:
+        ranking (DataFrame): таблица с колонкой ``feature``, уже
+            отсортированная по |credit| убыв.
+        k (int): размер топа (по умолчанию 15 драйверов).
+        drivers: множество имён ground-truth; по умолчанию ``DRIVERS``.
+
+    Returns:
+        dict: ``k``, ``precision``, ``recall``, ``hits``, ``median_rank``.
+    """
     drivers = set(drivers or DRIVERS)
     # one row per feature: shared columns (is_fzn_risk_segm) must not inflate recall
     uniq = ranking.drop_duplicates(subset=["feature"], keep="first")
@@ -31,13 +44,29 @@ def recovery_at_k(ranking: pd.DataFrame, k: int = 15, drivers=None) -> dict:
 
 
 def recovery_multi(rankings: List[pd.DataFrame], k: int = 15) -> pd.DataFrame:
-    """``recovery_at_k`` по списку клиентских рейтингов."""
+    """``recovery_at_k`` по списку клиентских рейтингов.
+
+    Args:
+        rankings: список таблиц как у ``sf_ranking_table``.
+        k (int): размер топа.
+
+    Returns:
+        DataFrame: одна строка на клиента.
+    """
     rows = [recovery_at_k(r, k=k) for r in rankings]
     return pd.DataFrame(rows)
 
 
 def stability_leaders(rankings: List[pd.DataFrame], domain_tables: Optional[List[pd.DataFrame]] = None):
-    """Частота top-1 признака и top-1 домена по |credit|."""
+    """Частота top-1 признака и top-1 домена по |credit|.
+
+    Args:
+        rankings: клиентские рейтинги с колонками ``feature`` / ``domain``.
+        domain_tables: не используется (оставлен для совместимости).
+
+    Returns:
+        dict: ``feature_top1`` и ``domain_top1`` — счётчики.
+    """
     feat_counts = {}
     domain_counts = {}
     for r in rankings:
@@ -53,7 +82,16 @@ def stability_leaders(rankings: List[pd.DataFrame], domain_tables: Optional[List
 
 
 def recovery_from_matrix(features, values, k: int = 15) -> pd.DataFrame:
-    """Построчный ranking матрицы: recall, source/sink recall, top1."""
+    """Построчный ranking матрицы: recall, source/sink recall, top1.
+
+    Args:
+        features: имена столбцов матрицы ``values``.
+        values (ndarray): кредиты shape ``(n_clients, n_features)``.
+        k (int): размер топа.
+
+    Returns:
+        DataFrame: precision/recall/median_rank/source_recall/sink_recall/top1/hits.
+    """
     feat = np.asarray(features)
     absv = np.abs(np.asarray(values, dtype=float))
     order = np.argsort(-absv, axis=1)
@@ -80,7 +118,15 @@ def recovery_from_matrix(features, values, k: int = 15) -> pd.DataFrame:
 
 
 def ranking_from_row(features, values_row) -> pd.DataFrame:
-    """Строка матрицы -> feature/credit/abs_credit, сорт по |credit|."""
+    """Строка матрицы → таблица ``feature`` / ``credit`` / ``abs_credit``.
+
+    Args:
+        features: имена признаков.
+        values_row: вектор кредитов той же длины.
+
+    Returns:
+        DataFrame, сорт по ``abs_credit`` убыв.
+    """
     return pd.DataFrame({
         "feature": np.asarray(features),
         "credit": np.asarray(values_row, dtype=float),
@@ -89,7 +135,14 @@ def ranking_from_row(features, values_row) -> pd.DataFrame:
 
 
 def summarize_recovery(df: pd.DataFrame) -> pd.DataFrame:
-    """mean/std/median метрик recovery по колонке ``method``."""
+    """mean/std/median метрик recovery по колонке ``method``.
+
+    Args:
+        df (DataFrame): вывод ``recovery_from_matrix`` плюс колонка ``method``.
+
+    Returns:
+        DataFrame: агрегат по методам.
+    """
     metrics = ["precision", "recall", "median_rank", "source_recall", "sink_recall"]
     g = df.groupby("method")[metrics].agg(["mean", "std", "median"])
     g.columns = [f"{a}_{b}" for a, b in g.columns]
@@ -97,7 +150,17 @@ def summarize_recovery(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def driver_rank_stats(features, values, k: int = 15, drivers=None) -> pd.DataFrame:
-    """По драйверу: mean/median rank и hit@k по клиентам."""
+    """По драйверу: mean/median rank и hit@k по клиентам.
+
+    Args:
+        features: имена столбцов матрицы.
+        values (ndarray): кредиты ``(n_clients, n_features)``.
+        k (int): порог hit@k.
+        drivers: список драйверов; по умолчанию ``DRIVERS``.
+
+    Returns:
+        DataFrame: одна строка на драйвер, сорт по mean_rank.
+    """
     feat = np.asarray(features)
     pos = {f: j for j, f in enumerate(feat)}
     absv = np.abs(np.asarray(values, dtype=float))
@@ -125,7 +188,16 @@ def driver_rank_stats(features, values, k: int = 15, drivers=None) -> pd.DataFra
 
 
 def topk_share(features, values, k: int = 15) -> pd.DataFrame:
-    """Доля клиентов, у которых признак в top-k по |credit|."""
+    """Доля клиентов, у которых признак в top-k по |credit|.
+
+    Args:
+        features: имена столбцов.
+        values (ndarray): кредиты ``(n_clients, n_features)``.
+        k (int): размер топа.
+
+    Returns:
+        DataFrame: ``feature``, ``n_clients``, ``share``.
+    """
     feat = np.asarray(features)
     absv = np.abs(np.asarray(values, dtype=float))
     top = feat[np.argsort(-absv, axis=1)[:, :k]]
@@ -139,7 +211,16 @@ def topk_share(features, values, k: int = 15) -> pd.DataFrame:
 
 
 def overlap_from_matrices(feat_a, val_a, feat_b, val_b, k: int = 15) -> dict:
-    """Пересечение top-k и Spearman знаковых кредитов двух методов."""
+    """Пересечение top-k и Spearman знаковых кредитов двух методов.
+
+    Args:
+        feat_a, feat_b: имена признаков каждого метода.
+        val_a, val_b (ndarray): матрицы кредитов.
+        k (int): размер топа.
+
+    Returns:
+        dict: ``mean_overlap``, ``std_overlap``, ``mean_spearman``, ``n``.
+    """
     ia = {f: j for j, f in enumerate(feat_a)}
     ib = {f: j for j, f in enumerate(feat_b)}
     common = [f for f in feat_a if f in ib]
@@ -170,7 +251,16 @@ def overlap_from_matrices(feat_a, val_a, feat_b, val_b, k: int = 15) -> dict:
 
 
 def treeshap_matrix(stacking: StackingResult, X: pd.DataFrame, indices) -> Tuple[List[str], np.ndarray]:
-    """TreeSHAP модуля × вес меты. Не conservation-safe."""
+    """TreeSHAP модуля × вес меты. Не conservation-safe, не основной отчёт.
+
+    Args:
+        stacking (StackingResult): обученный стекинг.
+        X (DataFrame): клиенты (нужны колонки доменов и меты).
+        indices: индексы строк ``X``.
+
+    Returns:
+        features, mat: список имён и ndarray ``(n_clients, n_features)``.
+    """
     idx = np.asarray(indices)
     meta_c = stacking.meta_booster.predict(
         xgb.DMatrix(X.iloc[idx][stacking.meta_features]), pred_contribs=True,
@@ -198,7 +288,17 @@ def treeshap_matrix(stacking: StackingResult, X: pd.DataFrame, indices) -> Tuple
 
 
 def treeshap_domain_contribs(stacking: StackingResult, X: pd.DataFrame, idx: int) -> pd.DataFrame:
-    """Heuristic TreeSHAP×meta одного клиента (не основной отчёт)."""
+    """Heuristic TreeSHAP×meta одного клиента (не основной отчёт).
+
+    Args:
+        stacking (StackingResult): обученный стекинг.
+        X (DataFrame): клиенты.
+        idx (int): индекс строки.
+
+    Returns:
+        DataFrame: ``feature``, ``domain``, ``treeshap_logit``,
+        ``meta_weight``, ``credit_heuristic``, ``abs_credit``.
+    """
     rows = []
     meta_dm = xgb.DMatrix(X.iloc[[idx]][stacking.meta_features])
     contribs = stacking.meta_booster.predict(meta_dm, pred_contribs=True)[0]
@@ -227,7 +327,16 @@ def treeshap_domain_contribs(stacking: StackingResult, X: pd.DataFrame, idx: int
 
 
 def recovery_sources_sinks(ranking: pd.DataFrame, k: int = 15) -> dict:
-    """Recall по всем драйверам, источникам и стокам."""
+    """Recall по всем драйверам, источникам и стокам.
+
+    Args:
+        ranking (DataFrame): рейтинг с колонкой ``feature``.
+        k (int): размер топа.
+
+    Returns:
+        dict: ``all_precision``, ``all_recall``, ``all_median_rank``,
+        ``source_recall``, ``sink_recall``, ``hits``.
+    """
     rec_all = recovery_at_k(ranking, k=k, drivers=DRIVERS)
     rec_src = recovery_at_k(ranking, k=k, drivers=SOURCE_DRIVERS)
     rec_sink = recovery_at_k(ranking, k=k, drivers=SINK_DRIVERS)
@@ -242,7 +351,15 @@ def recovery_sources_sinks(ranking: pd.DataFrame, k: int = 15) -> dict:
 
 
 def rank_overlap(a: pd.DataFrame, b: pd.DataFrame, k: int = 15) -> dict:
-    """Overlap/Jaccard top-k и Spearman двух таблиц рейтинга."""
+    """Overlap/Jaccard top-k и Spearman двух таблиц рейтинга.
+
+    Args:
+        a, b (DataFrame): рейтинги с ``feature`` и signed-кредитом.
+        k (int): размер топа.
+
+    Returns:
+        dict: ``overlap``, ``jaccard``, ``spearman``.
+    """
     fa = list(dict.fromkeys(a.drop_duplicates("feature")["feature"].tolist()))
     fb = list(dict.fromkeys(b.drop_duplicates("feature")["feature"].tolist()))
     top_a, top_b = set(fa[:k]), set(fb[:k])
@@ -270,7 +387,15 @@ def rank_overlap(a: pd.DataFrame, b: pd.DataFrame, k: int = 15) -> dict:
 
 
 def stacking_predict_fn(stacking: StackingResult, feature_names: List[str]):
-    """Замыкание P(NPL)=meta(score_*(x), zone) для KernelSHAP."""
+    """Замыкание P(NPL)=meta(score_*(x), zone) для KernelSHAP.
+
+    Args:
+        stacking (StackingResult): обученный стекинг.
+        feature_names (list of str): порядок сырых колонок.
+
+    Returns:
+        callable: ``f(X) -> ndarray`` вероятностей NPL.
+    """
     def f(X):
         """P(NPL) по сырым фичам: доменные бустеры → мета. Для KernelSHAP."""
         if isinstance(X, pd.DataFrame):
@@ -292,7 +417,18 @@ def stacking_predict_fn(stacking: StackingResult, feature_names: List[str]):
 
 def kernelshap_matrix(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataFrame,
                         feature_names: List[str], nsamples: int = 2048, silent: bool = False):
-    """Independent KernelSHAP по P(NPL): имена, матрица, meta."""
+    """Independent KernelSHAP по P(NPL): имена, матрица, meta.
+
+    Args:
+        stacking (StackingResult): обученный стекинг.
+        bg, fg (DataFrame): фон и факт.
+        feature_names (list of str): сырые L1-колонки.
+        nsamples (int): число коалиций shap.KernelExplainer.
+        silent (bool): приглушить прогресс shap.
+
+    Returns:
+        names, sv, meta: список имён, матрица кредитов, словарь зазоров.
+    """
     import shap
 
     np.random.seed(7)
@@ -325,7 +461,14 @@ def kernelshap_matrix(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataFra
 
 def kernelshap_rankings(stacking: StackingResult, bg: pd.DataFrame, fg: pd.DataFrame,
                         feature_names: List[str], nsamples: int = 2048) -> Tuple[List[pd.DataFrame], dict]:
-    """KernelSHAP -> список таблиц рейтинга и meta."""
+    """KernelSHAP → список таблиц рейтинга и meta.
+
+    Args:
+        stacking, bg, fg, feature_names, nsamples: как у ``kernelshap_matrix``.
+
+    Returns:
+        tables, meta: список DataFrame (один на клиента) и словарь shap.
+    """
     names, sv, meta = kernelshap_matrix(stacking, bg, fg, feature_names, nsamples=nsamples)
     tables = []
     for i in range(sv.shape[0]):
@@ -341,21 +484,14 @@ def print_recovery(name, features, values, k=15):
     # type: (str, List[str], Any, int) -> pd.DataFrame
     """Напечатать среднее recall@k и sink-recall по матрице кредитов.
 
-    Parameters
-    ----------
-    name : str
-        Подпись метода (SF, ASV, TreeSHAP, KernelSHAP).
-    features : list of str
-        Имена столбцов матрицы ``values``.
-    values : ndarray
-        Кредиты shape (n_clients, n_features).
-    k : int
-        Порог recovery (по умолчанию 15 драйверов).
+    Args:
+        name (str): подпись метода (SF, ASV, TreeSHAP, KernelSHAP).
+        features (list of str): имена столбцов матрицы ``values``.
+        values (ndarray): кредиты shape (n_clients, n_features).
+        k (int): порог recovery (по умолчанию 15 драйверов).
 
-    Returns
-    -------
-    DataFrame
-        Построчный recovery (одна строка на клиента).
+    Returns:
+        DataFrame: построчный recovery (одна строка на клиента).
     """
     df = recovery_from_matrix(features, values, k=k)
     print(
@@ -367,12 +503,19 @@ def print_recovery(name, features, values, k=15):
     return df
 
 
-print_recovery = print_recovery
-show_rec = print_recovery  # имя из ноутбука e2e
+show_rec = print_recovery  # имя из старого ноутбука e2e
 
 
-def domain_auc_table(stacking: StackingResult) -> pd.DataFrame:
-    """OOF AUC доменов и меты плюс число фичей/драйверов."""
+def domain_auc_table(stacking):
+    # type: (StackingResult) -> pd.DataFrame
+    """OOF AUC доменов и меты плюс число фичей/драйверов.
+
+    Args:
+        stacking (StackingResult): результат ``fit_stacking``.
+
+    Returns:
+        DataFrame: ``domain``, ``n_features``, ``n_drivers``, ``auc``.
+    """
     y = stacking.y
     rows = []
     for spec in stacking.specs:

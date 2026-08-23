@@ -548,19 +548,5 @@ def conservation_errors(cf, stacking: StackingResult, fg: pd.DataFrame,
     }
 
 
-count_sources = count_sources
-frankenstein_split = frankenstein_split
-enrich_with_scores = enrich_with_scores
-build_stacking_graph = build_stacking_graph
-explain_stacking = explain_stacking
-sf_ranking_table = sf_ranking_table
-asv_ranking_table = asv_ranking_table
-sf_credit_matrix = sf_credit_matrix
-asv_credit_matrix = asv_credit_matrix
-domain_credit_matrix = domain_credit_matrix
-path_edges_table = path_edges_table
-summarize_stacking_credits = summarize_stacking_credits
-conservation_errors = conservation_errors
-# Имена, которые раньше были определены inline в ноутбуке.
+# Имя из старого ноутбука: плоский рейтинг = |credit(f→score)|.
 flat_ranking_inline = sf_ranking_table
-_mean_credit = _mean_credit

@@ -109,6 +109,14 @@ def fit_stacking(X, n_splits=4, seed=7):
 
     OOF нужен, чтобы score_* в мете не были in-sample. На граф Shapley Flow
     вешаем full-fit бустеры, в таблицу клиентов — OOF, как в проде.
+
+    Args:
+        X (DataFrame): L1-признаки и колонка ``NPL_5+``.
+        n_splits (int): фолды StratifiedKFold.
+        seed (int): seed фолдов.
+
+    Returns:
+        StackingResult: ``specs``, ``meta_booster``, ``X_enriched``, AUC.
     """
     y = X[target_name()].to_numpy()
     feats = module_features()
@@ -165,7 +173,12 @@ def create_booster_f(parents, booster):
     # type: (List[str], xgb.Booster) -> Any
     """Обернуть XGB в ``f(*args)`` для узла Shapley Flow.
 
-    Порядок ``args`` = ``parents``: так Graph передаёт значения при включении рёбер.
+    Args:
+        parents (list of str): порядок колонок = порядок ``Node.args``.
+        booster: обученный ``xgboost.Booster``.
+
+    Returns:
+        callable: ``f(*args) -> ndarray`` предсказаний.
     """
     def f_(*args):
         # Graph передаёт значения родителей в том же порядке, что ``parents``.
@@ -173,9 +186,3 @@ def create_booster_f(parents, booster):
         return booster.predict(xgb.DMatrix(frame[parents]))
 
     return f_
-
-
-BaseModelSpec = BaseModelSpec
-StackingResult = StackingResult
-fit_stacking = fit_stacking
-create_booster_f = create_booster_f

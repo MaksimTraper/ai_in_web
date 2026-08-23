@@ -99,7 +99,16 @@ ALL_CROSS_MODULE_LINK_BUILDERS = [
 
 
 def merge_all_causal_links():
-    """Объединить causal + cross-module links для полного графа."""
+    """Собрать полный экспертный DAG: intra-module + cross-module + meta.
+
+    Источники: ``ALL_CAUSAL_LINK_BUILDERS`` и
+    ``ALL_CROSS_MODULE_LINK_BUILDERS``. Дубликаты пар не схлопываются
+    здесь — это делает ``npl.causal.causal_edges``.
+
+    Returns:
+        CausalLinks: список троек ``(causes, effects, models)`` (~795
+        уникальных рёбер после разворота).
+    """
     from ._causal_links import CausalLinks
 
     all_links = CausalLinks()

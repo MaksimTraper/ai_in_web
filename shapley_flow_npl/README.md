@@ -38,3 +38,22 @@ PYTHONPATH=. python -u scripts/run_full_sf.py
 Ожидаемое время полного прогона: Shapley Flow порядка **1 минуты** на 530 узлах при `NRUNS=8`; KernelSHAP на 1000 клиентах — порядка **10–20 минут**.
 
 Артефакты пишутся в `artifacts/`.
+
+## Ноутбук vs пакет
+
+Код функций живёт в `.py`. Ноутбуки **только вызывают** пайплайн
+(импорты + последовательные вызовы, без `def` в ячейках).
+
+| | |
+|--|--|
+| пакет | `npl/` (каталог, DAG, синтетика, стекинг, Graph, рейтинг, audit) |
+| экспертный DAG | `npl_modules/` (`merge_all_causal_links`) |
+| вендор SF | `vendor/flow.py` (`GraphExplainer.shap_values` → `CreditFlow.edge_credit`) |
+| e2e-ноутбук | `notebooks/npl_sf_e2e_flat_ranking_inline.ipynb` |
+| walkthrough | `notebooks/npl_pipeline_walkthrough.ipynb` |
+| CLI | `scripts/run_full_sf.py` |
+| карта имён | `FUNCTION_MAP.md` |
+| итог / smoke | `WORKLOG.md` |
+
+Основной отчёт — Shapley Flow `|credit(feature → score_*)|`.
+ASV / KernelSHAP / TreeSHAP×meta — справочно.

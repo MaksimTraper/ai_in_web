@@ -318,11 +318,11 @@ def _add_flow_temporal_links(links: CausalLinks) -> None:
         anchor = f"{prefix}_{anchor_suffix}"
         if anchor not in available:
             continue
-        targets = [
-            name
-            for suffix in _FLOW_WINDOWS
-            if (name := f"{prefix}_{suffix}") in available and name != anchor
-        ]
+        targets = []
+        for suffix in _FLOW_WINDOWS:
+            name = "{0}_{1}".format(prefix, suffix)
+            if name in available and name != anchor:
+                targets.append(name)
         if targets:
             links.add_causes_effects(anchor, targets)
 
@@ -476,7 +476,11 @@ def build_transactions_causal_links() -> CausalLinks:
 
 
 def build_transactions_cross_module_links() -> CausalLinks:
-    """Связи transactions ↔ finance / credit_history."""
+    """Связи transactions ↔ finance / credit_history.
+
+    Returns:
+        CausalLinks: кэш/ЕКС/просрочка/прибыль → потоки и картотека.
+    """
     links = CausalLinks()
     links.add_causes_effects(
         ["cash_curr_year", "var01_cash_to_asset1"],
@@ -510,7 +514,17 @@ def build_transactions_spec(
     max_depth: int = 4,
     random_state: int = 404,
 ) -> BaseModelSpec:
-    """Спецификация XGB первого уровня для домена «transactions»."""
+    """Спецификация XGB первого уровня для домена «transactions».
+
+    Args:
+        n_estimators (int): число деревьев.
+        max_depth (int): глубина дерева.
+        random_state (int): seed фабрики.
+
+    Returns:
+        BaseModelSpec: ``score_name=score_transactions``,
+        ``features=TRANSACTIONS_MODEL_FEATURES``.
+    """
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -529,7 +543,12 @@ def build_transactions_spec(
 
 
 def transactions_catalog_dataframe():
-    """Таблица каталога transactions: группа, кластер, признак, описание."""
+    """Таблица каталога transactions для отчёта / ноутбука.
+
+    Returns:
+        pandas.DataFrame: группа, семантический кластер, признак,
+        описание, флаг ``в_модели``.
+    """
     import pandas as pd
 
     rows = []

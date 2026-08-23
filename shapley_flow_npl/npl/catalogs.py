@@ -41,13 +41,24 @@ _MODULE_FEATURES = {
 
 def module_features():
     # type: () -> Dict[str, List[str]]
-    """Словарь ``домен -> колонки`` (боевые ``*_MODEL_FEATURES``)."""
+    """Словарь ``домен -> колонки`` (боевые ``*_MODEL_FEATURES``).
+
+    Returns:
+        dict: ключи ``DOMAIN_ORDER``, значения — списки имён L1.
+    """
     return dict((k, list(v)) for k, v in _MODULE_FEATURES.items())
 
 
 def all_unique(feats=None):
     # type: (Optional[Dict[str, List[str]]]) -> List[str]
-    """Уникальные L1-колонки в порядке ``DOMAIN_ORDER``."""
+    """Уникальные L1-колонки в порядке ``DOMAIN_ORDER``.
+
+    Args:
+        feats: словарь домен→колонки; по умолчанию ``module_features()``.
+
+    Returns:
+        list of str: без дублей (``is_fzn_risk_segm`` один раз).
+    """
     feats = feats if feats is not None else module_features()
     seen = set()  # type: Set[str]
     ordered = []  # type: List[str]
@@ -61,31 +72,54 @@ def all_unique(feats=None):
 
 def all_feature_names():
     # type: () -> List[str]
-    """Уникальные L1-признаки из ``npl_modules`` (без pad_feat)."""
+    """Уникальные L1-признаки из ``npl_modules`` (без pad_feat).
+
+    Returns:
+        list of str: 522 имени на полном каталоге.
+    """
     return all_unique()
 
 
 def meta_feature_names():
     # type: () -> List[str]
-    """Входы meta-слоя: горизонты pred_* и зона."""
+    """Входы meta-слоя: горизонты pred_* и зона.
+
+    Returns:
+        list of str: 16 имён из ``META_MODEL_FEATURES``.
+    """
     return list(META_MODEL_FEATURES)
 
 
 def score_name(domain):
     # type: (str) -> str
-    """Имя доменного скора: ``score_{domain}``."""
+    """Имя доменного скора: ``score_{domain}``.
+
+    Args:
+        domain (str): finance / claims / ...
+
+    Returns:
+        str: например ``score_finance``.
+    """
     return "score_{0}".format(domain)
 
 
 def score_names():
     # type: () -> List[str]
-    """Шесть имён доменных скоров в порядке ``DOMAIN_ORDER``."""
+    """Шесть имён доменных скоров в порядке ``DOMAIN_ORDER``.
+
+    Returns:
+        list of str: ``score_finance`` … ``score_project_rp``.
+    """
     return [score_name(d) for d in DOMAIN_ORDER]
 
 
 def target_name():
     # type: () -> str
-    """Имя цели: ``NPL_5+``."""
+    """Имя цели: ``NPL_5+``.
+
+    Returns:
+        str
+    """
     return "NPL_5+"
 
 
@@ -118,16 +152,17 @@ SOURCE_DRIVERS = {
 SINK_DRIVERS = {"paidmoney_rel_ssud_zad_rub", "escrow_fact_dev_plan"}
 
 
-# Алиасы: stacking/flow_utils импортируют DOMAIN_ORDER.
-DOMAIN_ORDER = DOMAIN_ORDER
-SHARED_RISK = SHARED_RISK
-SOURCE_DRIVERS = SOURCE_DRIVERS
-SINK_DRIVERS = SINK_DRIVERS
+# Алиасы, которые импортируют stacking / flow_utils.
 
 
 def driver_module():
     # type: () -> Dict[str, str]
-    """Карта ground-truth драйвера на домен (для recovery)."""
+    """Карта ground-truth драйвера на домен (для recovery).
+
+    Returns:
+        dict: имя драйвера → домен; ``zone`` и ``is_fzn_risk_segm``
+        относятся к ``client_environment``.
+    """
     feats = module_features()
     mapping = {}  # type: Dict[str, str]
     for domain, cols in feats.items():
@@ -137,6 +172,3 @@ def driver_module():
     mapping["zone"] = "client_environment"
     mapping["is_fzn_risk_segm"] = "client_environment"
     return mapping
-
-
-driver_module = driver_module

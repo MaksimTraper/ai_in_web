@@ -79,8 +79,3 @@ def dump_flow_api():
     for fn in (create_linear_f, create_xgboost_f, get_source_nodes, topo_sort):
         print("---", fn.__name__)
         print(inspect.getdoc(fn))
-
-
-# Алиасы под имена, которые раньше жили в ноутбуке.
-dump_class = dump_class
-dump_flow_api = dump_flow_api

@@ -274,7 +274,17 @@ def build_client_environment_spec(
     max_depth: int = 4,
     random_state: int = 505,
 ) -> BaseModelSpec:
-    """Спецификация XGB первого уровня для домена «client_environment»."""
+    """Спецификация XGB первого уровня для домена «client_environment».
+
+    Args:
+        n_estimators (int): число деревьев.
+        max_depth (int): глубина дерева.
+        random_state (int): seed фабрики.
+
+    Returns:
+        BaseModelSpec: ``score_name=score_client_environment``,
+        ``features=CLIENT_ENV_MODEL_FEATURES``.
+    """
     import xgboost as xgb
 
     return BaseModelSpec(
@@ -293,7 +303,12 @@ def build_client_environment_spec(
 
 
 def client_environment_catalog_dataframe():
-    """Таблица каталога client_environment: группа, кластер, признак, описание."""
+    """Таблица каталога client_environment для отчёта / ноутбука.
+
+    Returns:
+        pandas.DataFrame: группа, семантический кластер, признак,
+        описание, флаг ``в_модели``.
+    """
     import pandas as pd
 
     rows = []

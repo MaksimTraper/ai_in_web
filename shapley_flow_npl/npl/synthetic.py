@@ -52,10 +52,17 @@ def _topo(cols: List[str], parents: Dict[str, List[str]]) -> List[str]:
 
 
 def generate_dataset(n: int = 3000, seed: int = 7) -> Tuple[pd.DataFrame, dict]:
-    """Таблица ``n`` клиентов.
+    """Таблица ``n`` клиентов вдоль экспертного DAG.
 
     Источники — шум / бинарные флаги; остальные — смесь родителей + шум.
-    Цель ``NPL_5+`` из взвешенного логита драйверов. Возвращает ``(X, meta)``.
+    Цель ``NPL_5+`` из взвешенного логита 15 драйверов.
+
+    Args:
+        n (int): число строк.
+        seed (int): seed генератора.
+
+    Returns:
+        X, meta: DataFrame с L1, zone и целью; dict с event_rate / n_edges.
     """
     rng = np.random.default_rng(seed)
     cols = all_feature_names()
@@ -111,6 +118,3 @@ def generate_dataset(n: int = 3000, seed: int = 7) -> Tuple[pd.DataFrame, dict]:
         "n_edges": len(causal_edges()),
     }
     return X, meta
-
-
-generate_dataset = generate_dataset

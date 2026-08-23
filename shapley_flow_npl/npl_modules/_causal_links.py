@@ -14,7 +14,17 @@ class CausalLinks(object):
         self.items = []
 
     def add_causes_effects(self, causes, effects, models=None):
-        """Добавить рёбра causes -> effects."""
+        """Добавить рёбра ``causes -> effects``.
+
+        Args:
+            causes: имя или список имён причин.
+            effects: имя или список имён следствий.
+            models: список ``f(*parents)`` по одному на эффект; пустой —
+                ``f`` доучит ``Graph.fit_missing_links``.
+
+        Returns:
+            None. Тройка кладётся в ``self.items``.
+        """
         if models is None:
             models = []
         if not isinstance(causes, list):
